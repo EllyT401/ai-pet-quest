@@ -158,6 +158,7 @@ async function playThrough(steps, id, wrong) {
   for (let guard = 0; guard < 60; guard++) {
     if (await page.$('.screen-complete .complete')) return true;
     const i = +(await page.getAttribute('.lesson-body .step', 'data-i'));
+    current = `${id} step ${i + 1} (${steps[i].type})`;
     const firstTime = !tried.has(i);
     tried.add(i);
     try { await playStep(steps[i], `${id} step ${i + 1} (${steps[i].type})`, wrong && firstTime, `${id}-${i + 1}`); } catch (e) { problems.push(`${id} step ${i + 1} (${steps[i].type}): ${e.message.split('\n')[0]}`); return false; }
@@ -180,6 +181,7 @@ async function playItem(item, wrong) {
     else if (wrong && got.stars === 3) problems.push(`${item.id}: mistakes still got 3 stars`);
   }
   process.stdout.write(done ? '.' : 'x');
+  return done;
 }
 
 const ITEMS = [];
@@ -189,7 +191,42 @@ for (const w of WORLDS) {
   PROJECTS.filter(p => p.world === w.id).forEach(p => ITEMS.push({ ...p, before: w.lessons.map(l => l.id) }));
 }
 
+// Prompt workbench: templates, gaps, checks, saving and leaving a draft.
+async function benchChecks() {
+  await page.goto(BASE + '#/home'); await page.click('.bench');
+  await page.click('.tpl[data-id="summary"]');
+  check(/gaps in/.test(await page.textContent('.gaps')), 'workbench: gaps not counted');
+  check((await page.$$('.pill.on')).length >= 5, 'workbench: template should tick at least 5 items');
+  await page.waitForTimeout(300); await shot('17-workbench');
+  await page.click('.keep'); await page.waitForSelector('.saved-row'); await shot('17-workbench-full', { fullPage: true });
+  await page.click('.copy'); await page.waitForSelector('.toast');
+  await page.click('.clear'); check((await page.inputValue('.prompt-box')) === '', 'workbench: clear failed');
+  await page.click('.saved .open'); check((await page.inputValue('.prompt-box')).startsWith('Summarise'), 'workbench: saved prompt did not open');
+  await page.goto(BASE + '#/home'); await page.goto(BASE + '#/bench'); check((await page.inputValue('.prompt-box')).startsWith('Summarise'), 'workbench: draft was lost');
+}
+
+// Jam the Python download once, and make sure "Try again" recovers.
+async function stuckPython() {
+  const c2 = await b.newContext({ ...pw.devices['iPhone 13'], defaultBrowserType: undefined });
+  const p = await c2.newPage();
+  await p.addInitScript(() => { window.__pythonSlowMs = 1500; });
+  let jam = true;
+  await c2.route('**/harness.py', r => (jam ? undefined : r.continue()));
+  await p.goto(BASE);
+  await p.evaluate(() => { window.aiquest.state.setPet({ species: 'fox', name: 'Z' }); });
+  await p.goto(BASE + '#/play');
+  await p.waitForSelector('.py-slow', { timeout: 15000 }).catch(() => problems.push('stuck Python: no message'));
+  await p.screenshot({ path: `${SHOTS}18-python-stuck.png` });
+  jam = false;
+  await p.click('.py-slow .btn');
+  await p.click('.run:not([disabled])', { timeout: 30000 }).catch(() => problems.push('stuck Python: try again did not recover'));
+  await p.waitForSelector('.console').catch(() => problems.push('stuck Python: code did not run after retry'));
+  check(!(await p.$('.py-slow')), 'stuck Python: message stayed after recovery');
+  await c2.close();
+}
+
 async function appChecks() {
+  await stuckPython();
   // The Python app shares this site's storage. Plant its data and make sure it survives.
   await page.goto(BASE + 'fonts/LICENSE-nunito.txt');
   await page.evaluate(async () => { localStorage.setItem('pypet-quest-v1', '{"xp":123}'); localStorage.setItem('pypet-playground', 'mine'); await (await caches.open('pypet-shell-v3')).put('/x', new Response('keep me')); });
@@ -235,7 +272,8 @@ async function appChecks() {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(wide <= 1, `${hash}: page is ${wide}px too wide`);
   }
-  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 7 && (await page.$$('.subject')).length === 5, 'map: expected 6 lessons and a project open, and 5 subjects');
+  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 6 + 1 + 2 && (await page.$$('.subject')).length === 5, 'map: expected Token Town, its project, and the next lesson in LLMs and Prompting to be open');
+  await benchChecks();
   await page.goto(BASE + '#/notes'); await page.fill('.search', 'temperature'); check((await page.$$('.note-card:not([hidden])')).length > 0, 'notes search found nothing');
   await page.goto(BASE + '#/pet'); await page.click('.tab[data-tab="tricks"]'); await page.click('.trick[data-name="chatter"]'); await page.waitForTimeout(1300); await shot('15-tricks');
   await page.click('.tab[data-tab="hat"]'); await page.click('.shop-item[data-id="hat:tophat"]'); await page.waitForTimeout(300);
@@ -274,10 +312,14 @@ async function appChecks() {
 }
 
 const t0 = Date.now();
+// A frozen page should fail quickly and say where, not wait on every remaining step.
+let current = 'start';
+const LIMIT = 110;
+setTimeout(() => { console.log(`\nPROBLEMS\ntimed out after ${LIMIT}s at ${current}\n${problems.join('\n')}\nJS ERRORS ${errors.join('\n') || 'none'}`); process.exit(1); }, LIMIT * 1000).unref();
 if (flags.has('--app')) await appChecks();
 else {
   await onboard();
-  for (const item of ITEMS) if (!only.length || only.some(o => item.id.startsWith(o))) await playItem(item, flags.has('--wrong'));
+  for (const item of ITEMS) if (!only.length || only.some(o => item.id.startsWith(o))) { if (!await playItem(item, flags.has('--wrong'))) { problems.push('stopped at the first unfinished item'); break; } }
 }
 console.log(`\n${engine}${flags.has('--wrong') ? ' (wrong first)' : ''} ${only.join(' ')} ${Math.round((Date.now() - t0) / 1000)}s`);
 // Failed fetches while deliberately offline are expected.

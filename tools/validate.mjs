@@ -9,6 +9,7 @@ import { SUBJECTS, WORLDS, PROJECTS, COMING_SOON } from '../js/content/index.js'
 import { TRICKS } from '../js/content/tricks.js';
 import { TERMS } from '../js/content/glossary.js';
 import { BITES } from '../js/content/bites.js';
+import { TEMPLATES } from '../js/content/templates.js';
 import { SIMS } from '../js/sims.js';
 import { RULES, checkPrompt } from '../js/prompt-check.js';
 import { loadPyodide } from '../vendor/pyodide/pyodide.mjs';
@@ -182,6 +183,7 @@ if (!only) {
     b.steps.forEach((s, i) => checkStep(s, `${b.id} step ${i + 1} (${s.type})`));
   }
   for (const [id, t] of Object.entries(TERMS)) { need(t, `term ${id}`, ['term', 'text']); scanText(t, `term ${id}`); }
+  for (const t of TEMPLATES) { need(t, `template ${t.id}`, ['id', 'emoji', 'name', 'text']); scanText(t.text, `template ${t.id}`, 'code'); if (!/\[[^\]]+\]/.test(t.text)) err(`template ${t.id}`, 'has no [gaps]'); if (!checkPrompt(t.text, ['task', 'format'])[0].ok) err(`template ${t.id}`, 'has no clear task'); }
   for (const w of COMING_SOON) if (!subjects.has(w.subject)) err(w.title, 'unknown subject');
   const harness = readFileSync(path.join(root, 'py/harness.py'), 'utf8');
   for (const t of TRICKS) if (!harness.includes(`"${t.name}":`)) err(`trick ${t.name}`, 'missing from TRICKS in py/harness.py');

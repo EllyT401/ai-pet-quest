@@ -86,6 +86,7 @@ pairs, reasons, labels or titles, because those are already buttons or headings.
 
 - `needs` can use any rule in `js/prompt-check.js`: `role`, `task`, `context`, `audience`,
   `format`, `constraints`, `tone`, `examples`, `unsure`, `source`.
+- After changing a rule, add phrasings to `tools/prompt-check.test.mjs` and run it.
 - New sliders go in `js/sims.js`.
 - `learn`, `diagram`, `explain` and target-free sliders don't affect stars.
 
@@ -109,6 +110,8 @@ so always pass a `seed` when using chance.
 
 `split_tokens(text)`, `count_tokens(text)` and `NextWord(training_text)` with `.odds(word)`,
 `.guess(word)` and `.write(start, count, temperature, seed)`.
+`pretend_sort(prompt, message)` is a scripted stand-in for an LLM that labels messages
+`billing`, `fault` or `other`. Its reply changes if the prompt says "one word" or "choose fault".
 
 ## Projects and quick ideas
 

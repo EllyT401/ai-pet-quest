@@ -1,5 +1,11 @@
 import llm1 from './llm1.js';
 import llm1p from './llm1-project.js';
+import llm2 from './llm2.js';
+import llm2p from './llm2-project.js';
+import prompt1 from './prompt1.js';
+import prompt1p from './prompt1-project.js';
+import prompt2 from './prompt2.js';
+import prompt2p from './prompt2-project.js';
 import { TRICKS } from './tricks.js';
 
 // Every subject is open from day one. Worlds unlock in order inside a subject.
@@ -11,8 +17,8 @@ export const SUBJECTS = [
   { id: 'ml', title: 'Machine learning', short: 'ML', emoji: '📈' },
 ];
 
-export const WORLDS = [llm1];
-export const PROJECTS = [llm1p];
+export const WORLDS = [llm1, llm2, prompt1, prompt2];
+export const PROJECTS = [llm1p, llm2p, prompt1p, prompt2p];
 
 // Each world's last lesson ends with a bonus step teaching its new pet trick.
 for (const w of WORLDS) {
@@ -24,9 +30,6 @@ for (const w of WORLDS) {
 
 // Shown on the map as "coming soon" so the path ahead is visible.
 export const COMING_SOON = [
-  { subject: 'llm', title: 'Reality Reef', emoji: '🪸', blurb: 'Made-up answers, privacy, and checking what AI tells you.' },
-  { subject: 'prompt', title: 'Prompt Plaza', emoji: '🎪', blurb: 'Role, context, format, examples and limits.' },
-  { subject: 'prompt', title: 'Workshop Wharf', emoji: '🔧', blurb: 'Big tasks, tidy outputs, and testing your prompts.' },
   { subject: 'rag', title: 'Library Lake', emoji: '🏞️', blurb: 'Chunks, embeddings and finding the right notes.' },
   { subject: 'rag', title: 'Source Summit', emoji: '⛰️', blurb: 'Citing sources and fixing bad retrieval.' },
   { subject: 'agent', title: 'Toolbox Town', emoji: '🧰', blurb: 'The agent loop, tools, memory and knowing when to stop.' },

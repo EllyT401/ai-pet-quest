@@ -1,0 +1,9 @@
+// Starter prompts for the workbench. [Square brackets] are gaps to fill in.
+export const TEMPLATES = [
+  { id: 'email', emoji: '✉️', name: 'Email', text: 'Write a [friendly] email to [who it\'s for].\n\nBackground: [what has happened and why you\'re writing]\n\nIt must include: [the key facts]\n\nKeep it under [120] words, with a clear subject line. Use plain English.' },
+  { id: 'summary', emoji: '📝', name: 'Summary', text: 'Summarise the notes below for [my manager], who [wasn\'t at the meeting].\n\nFormat: 5 bullet points, then a list of actions with a name and date for each.\n\nUse only the notes below. If something isn\'t stated, say "not stated".\n\nNotes:\n"""\n[paste your notes]\n"""' },
+  { id: 'explain', emoji: '🧑‍🏫', name: 'Explain', text: 'You are a patient [trainer].\n\nExplain [topic] to [new staff with no technical background].\n\nStart with a one-sentence answer, then give one everyday example. Avoid jargon. Keep it under [150] words.' },
+  { id: 'compare', emoji: '⚖️', name: 'Compare', text: 'Compare [option A] and [option B] for [our team], because [the decision we need to make].\n\nUse a table with these columns: what we care about, option A, option B.\n\nFinish with the questions we still need to answer. If you\'re not sure about something, say so.' },
+  { id: 'extract', emoji: '🔎', name: 'Pull out facts', text: 'From the text below, list every [date, name and deadline].\n\nFormat: a table with columns [date, name, deadline].\n\nUse only the text below. If a detail isn\'t there, write "not stated". Don\'t guess.\n\nText:\n"""\n[paste the text]\n"""' },
+  { id: 'ideas', emoji: '💡', name: 'Ideas', text: 'Suggest 10 very different ideas for [the event or problem].\n\nIt\'s for [audience]. We have [time, people, budget].\n\nWe\'ve already tried: [examples to avoid]\n\nGive each idea a short name and one sentence. No repeats.' },
+];
