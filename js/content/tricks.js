@@ -93,4 +93,87 @@ export const TRICKS = [
       explain: 'Small steps, checked one at a time. That\'s this whole world in three ticks.',
     },
   },
+  {
+    name: 'look_up', demo: 'where naps are best', world: 'rag1', call: 'pet.look_up("opening hours")', emoji: '📖', text: 'Opens a book before answering.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.look_up()`!** Your pet should look up `question` first, **then** `say` the note.',
+      starter: 'question = "Are dogs allowed?"\nnote = "Dogs are welcome in the garden"\n',
+      solution: c`
+        question = "Are dogs allowed?"
+        note = "Dogs are welcome in the garden"
+        pet.look_up(question)
+        pet.say(note)
+      `,
+      check: { py: c`
+        assert acts == ['look_up', 'say'], "Look up first, then say the note."
+        assert actions[0]['text'] == "Are dogs allowed?", "Look up the question variable."
+        assert actions[1]['text'] == "Dogs are welcome in the garden", "Say the note variable."
+      ` },
+      hints: ['`pet.look_up(question)`', 'Then `pet.say(note)` on the next line.'],
+      explain: 'Look it up, then answer. That\'s RAG in two lines.',
+    },
+  },
+  {
+    name: 'cite', demo: 'Naps are good', world: 'rag2', call: 'pet.cite("Naps are good", "Pet handbook")', emoji: '🔖', text: 'Says where a fact came from.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.cite()`!** It takes a claim and a source. Loop over `facts` so your pet cites each one.',
+      starter: 'facts = {"Open at 9": "Door sign", "Dogs welcome": "Garden guide"}\n',
+      solution: c`
+        facts = {"Open at 9": "Door sign", "Dogs welcome": "Garden guide"}
+        for claim, source in facts.items():
+            pet.cite(claim, source)
+      `,
+      check: { py: c`
+        assert acts == ['cite', 'cite'], "Cite each fact once."
+        assert [a['text'] for a in actions] == ["Open at 9 [Door sign]", "Dogs welcome [Garden guide]"], "Give the claim first, then its source."
+      `, contains: ['for '] },
+      hints: ['`for claim, source in facts.items():`', 'Inside the loop: `pet.cite(claim, source)`'],
+      explain: 'Now anyone can go and check. That\'s the whole point of a citation.',
+    },
+  },
+  {
+    name: 'use_tool', demo: 'tiny hammer', world: 'agent1', call: 'pet.use_tool("calendar")', emoji: '🔧', text: 'Picks up a tool and uses it.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.use_tool()`!** Work through `plan`. Stop the loop when you reach `"finish"`, without using it as a tool.',
+      starter: 'plan = ["calendar", "email", "finish", "email"]\n',
+      solution: c`
+        plan = ["calendar", "email", "finish", "email"]
+        for tool in plan:
+            if tool == "finish":
+                break
+            pet.use_tool(tool)
+      `,
+      check: { py: c`
+        assert acts and set(acts) == {'use_tool'}, "Use pet.use_tool(tool) inside the loop."
+        assert [a['text'] for a in actions] == ["calendar", "email"], "Use calendar, then email, then stop at finish."
+      `, contains: ['for '] },
+      hints: ['Inside the loop, check `if tool == "finish":` and then `break`.', 'After the `if`, call `pet.use_tool(tool)`.'],
+      explain: 'Using tools is half of being an agent. Knowing when to stop is the other half.',
+    },
+  },
+  {
+    name: 'ask_first', demo: 'have a treat', world: 'agent2', call: 'pet.ask_first("send the email")', emoji: '✋', text: 'Asks before doing something important.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.ask_first()`!** For each action, `ask_first` if it\'s in `risky`. Otherwise use `pet.tick(action)`.',
+      starter: 'risky = ["send email", "delete file"]\nactions_to_do = ["read file", "send email"]\n',
+      solution: c`
+        risky = ["send email", "delete file"]
+        actions_to_do = ["read file", "send email"]
+        for action in actions_to_do:
+            if action in risky:
+                pet.ask_first(action)
+            else:
+                pet.tick(action)
+      `,
+      check: { py: c`
+        assert [(a['a'], a['text']) for a in actions] == [('tick', 'read file'), ('ask_first', 'send email')], "Tick 'read file', and ask first about 'send email'."
+      `, contains: ['risky', 'for '] },
+      hints: ['Loop over `actions_to_do`, then check `if action in risky:`', 'Use `pet.ask_first(action)` under the `if`, and `pet.tick(action)` under `else:`.'],
+      explain: 'A very well-behaved agent: quick with the harmless jobs, polite about the risky ones.',
+    },
+  },
 ];

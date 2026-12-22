@@ -638,3 +638,12 @@ main { padding: 8px 16px calc(96px + var(--safe-b)); }
 
 .py-slow { position: fixed; left: 12px; right: 12px; top: calc(56px + var(--safe-t)); max-width: 536px; margin: 0 auto; z-index: 80; display: flex; align-items: center; gap: 12px; background: #fffbeb; border: 2px solid #fde68a; border-radius: 16px; padding: 10px 12px; font-weight: 700; font-size: .92rem; box-shadow: 0 6px 18px rgba(43, 35, 80, .18); }
 .py-slow .btn { flex: none; padding: .6em .9em; font-size: .9rem; }
+
+.chunks { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.chunk { background: #f5f3ff; border: 2px solid #ddd6fe; border-radius: 12px; padding: 6px 10px; font-size: .9rem; line-height: 1.35; }
+.chunk small { display: block; font-weight: 800; color: #5b5675; }
+.chunk.yes { background: #dcfce7; border-color: #86efac; }
+.chunk.noise { background: #fef3c7; border-color: #fcd34d; }
+.chunk.gone { opacity: .55; border-style: dashed; background: none; }
+.chunks.tight { gap: 4px; }
+.chunks.tight .chunk { padding: 3px 8px; font-size: .82rem; border-radius: 9px; }

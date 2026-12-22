@@ -75,6 +75,10 @@ pairs, reasons, labels or titles, because those are already buttons or headings.
 { type: 'slider', sim: 'temperature', q }                              // just explore
 { type: 'slider', sim: 'context', q, data, start: 20, target: [55, 55], explain }
 
+{ type: 'slider', sim: 'chunk', q, data: { text, facts: ['A whole sentence.'] }, target, explain }
+{ type: 'slider', sim: 'topk', q, data: { notes: [['Text', true]] }, target, explain }
+{ type: 'slider', sim: 'reliability', q, start: 80, target, explain }
+
 { type: 'fixprompt', q, starter, needs: ['audience', 'format'],
   hints: ['…'], solution, explain }
 
@@ -112,6 +116,11 @@ so always pass a `seed` when using chance.
 `.guess(word)` and `.write(start, count, temperature, seed)`.
 `pretend_sort(prompt, message)` is a scripted stand-in for an LLM that labels messages
 `billing`, `fault` or `other`. Its reply changes if the prompt says "one word" or "choose fault".
+
+Search: `meaning(text)`, `similarity(a, b)`, `search(question, notes, k=1)`,
+`chunk_words(text, size, overlap=0)` and `pretend_answer(question, notes)`. They only know the
+words listed in `TOPICS`, so check that your example questions use some.
+Agents: `pretend_decide(goal, seen)` only knows one job, booking tables.
 
 ## Projects and quick ideas
 

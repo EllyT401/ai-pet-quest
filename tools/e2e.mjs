@@ -272,7 +272,7 @@ async function appChecks() {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(wide <= 1, `${hash}: page is ${wide}px too wide`);
   }
-  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 6 + 1 + 2 && (await page.$$('.subject')).length === 5, 'map: expected Token Town, its project, and the next lesson in LLMs and Prompting to be open');
+  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 6 + 1 + 4 && (await page.$$('.subject')).length === 5, 'map: expected Token Town, its project, and the next lesson in LLMs, Prompting, RAG and Agents to be open');
   await benchChecks();
   await page.goto(BASE + '#/notes'); await page.fill('.search', 'temperature'); check((await page.$$('.note-card:not([hidden])')).length > 0, 'notes search found nothing');
   await page.goto(BASE + '#/pet'); await page.click('.tab[data-tab="tricks"]'); await page.click('.trick[data-name="chatter"]'); await page.waitForTimeout(1300); await shot('15-tricks');

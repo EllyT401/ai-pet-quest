@@ -33,6 +33,10 @@ TRICKS = {
     "factcheck": "Reality Reef",
     "act_as": "Prompt Plaza",
     "tick": "Workshop Wharf",
+    "look_up": "Library Lake",
+    "cite": "Source Summit",
+    "use_tool": "Toolbox Town",
+    "ask_first": "Guardrail Gorge",
 }
 
 
@@ -128,6 +132,18 @@ class Pet:
 
     def tick(self, job="Done"):
         self._do("tick", text=str(job))
+
+    def look_up(self, question="Where's my ball?"):
+        self._do("look_up", text=str(question))
+
+    def cite(self, claim="Naps are good", source="Pet handbook"):
+        self._do("cite", text=f"{claim} [{source}]")
+
+    def use_tool(self, tool="hammer"):
+        self._do("use_tool", text=str(tool))
+
+    def ask_first(self, action="eat the cake"):
+        self._do("ask_first", text=str(action))
 
     def fetch(self, item="ball"):
         self.energy = self._clamp(self.energy - 1)
