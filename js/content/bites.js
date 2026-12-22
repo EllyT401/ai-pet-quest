@@ -1,0 +1,70 @@
+// Quick stand-alone ideas for 2-minute mode: one short card and one question.
+// They must make sense without having done any lesson.
+export const BITES = [
+  {
+    id: 'b-next', subject: 'llm', title: 'LLMs predict what comes next',
+    steps: [
+      { type: 'learn', title: 'One idea: predict what comes next', text: 'An [[llm|LLM]] writes by predicting a likely next piece of text, adding it, then predicting again.\n\nSo a fluent answer tells you the words **fit well together**. It doesn\'t prove they\'re **true**.' },
+      { type: 'mcq', q: 'A chat tool gives you a smooth, confident answer. What does that prove?', options: ['The words fit together well', 'The facts have been checked', 'It looked the answer up'], answer: 0, explain: 'Fluent isn\'t the same as correct. For anything that matters, check it against a source.' },
+    ],
+  },
+  {
+    id: 'b-token', subject: 'llm', title: 'AI reads in tokens',
+    steps: [
+      { type: 'learn', title: 'One idea: tokens', text: 'LLMs don\'t read letters or whole sentences. They read [[token|tokens]]: chunks that are often a word or part of a word.\n\nLimits on AI tools are often measured in tokens, so long documents use up more of the limit.' },
+      { type: 'mcq', q: 'Which of these would use the most tokens?', options: ['A 40-page contract', 'A one-line question', 'A short thank-you email'], answer: 0, explain: 'More text means more tokens.' },
+    ],
+  },
+  {
+    id: 'b-window', subject: 'llm', title: 'The context window',
+    steps: [
+      { type: 'learn', title: 'One idea: a limited desk', text: 'Think of the [[context-window|context window]] as a desk. The model can only use what\'s on the desk right now.\n\nIn a very long chat, early details may no longer fit, and some apps drop or shorten them.' },
+      { type: 'mcq', q: 'Deep into a long chat, the AI ignores a rule you gave at the start. What\'s a good first move?', options: ['Repeat the rule in your next message', 'Assume it\'s being stubborn', 'Type in capital letters'], answer: 0, explain: 'Putting the key detail back in front of the model is quick and often works. Starting a fresh chat with the key facts is another good option.' },
+    ],
+  },
+  {
+    id: 'b-cutoff', subject: 'llm', title: 'Models have a cutoff',
+    steps: [
+      { type: 'learn', title: 'One idea: training stops', text: 'A model learns from text gathered up to a certain point, its [[cutoff|knowledge cutoff]].\n\nIt can still use newer facts if you **paste them in**, or if the app lets it **search**.' },
+      { type: 'mcq', q: 'You need an answer about a policy your company changed this morning. What helps most?', options: ['Paste the new policy into the prompt', 'Ask the same question twice', 'Ask it to try harder'], answer: 0, explain: 'The model can\'t have learned it in training, so give it the text to work from.' },
+    ],
+  },
+  {
+    id: 'b-role', subject: 'prompt', title: 'Say who it\'s for',
+    steps: [
+      { type: 'learn', title: 'One idea: name the reader', text: 'One of the easiest ways to improve a [[prompt]] is to say **who the answer is for**.\n\n"Explain our refund rules" becomes "Explain our refund rules **to a first-week shop assistant**".' },
+      { type: 'better', q: 'You want a safety notice for visitors. Which prompt is better?', options: ['Write a safety notice.', 'Write a safety notice for first-time visitors to our warehouse. Use plain English and 5 short bullet points.'], answer: 1, reasons: ['It gives the reader, the place and the shape of the answer', 'Longer prompts always win', 'It uses polite words'], reason: 0, explain: 'Length isn\'t the point. The second one answers questions the AI would otherwise have to guess.' },
+    ],
+  },
+  {
+    id: 'b-shape', subject: 'prompt', title: 'Ask for a shape and a limit',
+    steps: [
+      { type: 'learn', title: 'One idea: shape and limit', text: 'If you don\'t say what the answer should look like, the AI has to guess.\n\nAdd a **shape** (bullets, a table, an email) and a **limit** ("under 80 words", "no jargon").' },
+      { type: 'fixprompt', q: 'This prompt is too vague. Say who it\'s for, what shape you want, and one limit.', starter: 'Tell me about our new parking rules.', needs: ['task', 'audience', 'format', 'constraints'],
+        hints: ['Start with an action word, like "Write" or "Summarise".', 'Add a reader, such as "for staff", and a shape, such as "bullet points".', 'Finish with a limit, such as "under 80 words".'],
+        solution: 'Summarise our new parking rules for staff as 4 bullet points. Use plain English and keep it under 80 words.',
+        explain: 'You\'ve told it what to do, who it\'s for, what it should look like and when to stop. You\'d still paste the actual rules in, because it can\'t know them.' },
+    ],
+  },
+  {
+    id: 'b-rag', subject: 'rag', title: 'Look it up, then answer',
+    steps: [
+      { type: 'learn', title: 'One idea: open-book answers', text: 'An LLM answering from memory is like a closed-book exam.\n\n**RAG** makes it open-book: the app first **finds** useful passages in your documents, then gives them to the model with your question.' },
+      { type: 'mcq', q: 'In RAG, what happens before the model writes its answer?', options: ['Relevant passages are found and added to the prompt', 'The model is retrained on your files', 'A person approves the question'], answer: 0, explain: 'Find first, then write. The model itself isn\'t changed.' },
+    ],
+  },
+  {
+    id: 'b-agent', subject: 'agent', title: 'Agents use tools in a loop',
+    steps: [
+      { type: 'learn', title: 'One idea: think, act, look, repeat', text: 'A chatbot replies. An **AI agent** can also **use tools**, such as a calendar or a search, look at the result, and decide what to do next.\n\nMore power means more need for limits and approvals.' },
+      { type: 'bucket', q: 'Which actions should wait for a person\'s OK?', buckets: ['✅ Fine alone', '🙋 Ask first'], items: [{ t: 'Look up a meeting time', b: 0 }, { t: 'Send an email to all customers', b: 1 }, { t: 'Delete old records', b: 1 }, { t: 'Draft a summary for you to read', b: 0 }], explain: 'A handy rule: the harder something is to undo, the more it needs a person\'s OK.' },
+    ],
+  },
+  {
+    id: 'b-overfit', subject: 'ml', title: 'Memorising isn\'t learning',
+    steps: [
+      { type: 'learn', title: 'One idea: test on new examples', text: 'A student who memorises last year\'s answers can ace the practice paper and fail the real exam.\n\nMachine learning models can do this too. It\'s called **overfitting**, and it\'s why we test on examples the model **hasn\'t seen**.' },
+      { type: 'mcq', q: 'A model scores 99% on its training examples and 62% on new ones. What\'s the most likely story?', options: ['It memorised instead of learning the pattern', 'It\'s nearly perfect', 'The new examples must be wrong'], answer: 0, explain: 'A big gap between training and new examples is the classic sign of overfitting.' },
+    ],
+  },
+];
