@@ -209,6 +209,16 @@ const BUILD_EMOJI = { tower: '🗼', bridge: '🌉', castle: '🏰', house: '�
 const PAINT = { red: '#ef4444', orange: '#f97316', yellow: '#facc15', green: '#22c55e', blue: '#3b82f6', purple: '#a855f7', pink: '#ec4899', black: '#1f2937', white: '#f8fafc', brown: '#92400e', grey: '#9ca3af', gray: '#9ca3af', gold: '#eab308', teal: '#14b8a6', navy: '#1e3a8a', silver: '#cbd5e1' };
 
 const ROLE_EMOJI = { chef: '👩‍🍳', cook: '🍳', teacher: '🧑‍🏫', trainer: '🧑‍🏫', doctor: '🩺', nurse: '🩺', detective: '🕵️', editor: '✏️', writer: '✍️', artist: '🎨', scientist: '🔬', pilot: '✈️', gardener: '🌻', coach: '📣', guide: '🧭', librarian: '📚', astronaut: '🚀', manager: '💼' };
+// Tricks that show the learner's text in a speech bubble.
+const SPEAK = {
+  factcheck: t => `🔍 Checking: ${t}`,
+  act_as: t => `Ta-da! I'm your ${t}.`,
+  tick: t => `✅ ${t}`,
+  look_up: t => `📖 Looking up: ${t}`,
+  cite: t => `🔖 ${t}`,
+  use_tool: t => `🔧 Using: ${t}`,
+  ask_first: t => `✋ May I ${t}?`,
+};
 export function roleEmoji(name) {
   const words = String(name || '').toLowerCase().split(/\W+/);
   return ROLE_EMOJI[words.find(w => ROLE_EMOJI[w])] || '🎭';
@@ -337,11 +347,12 @@ export class PetStage {
         await wait(230);
       }
       await wait(700);
-    } else if (a === 'factcheck' || a === 'act_as' || a === 'tick') {
+    } else if (SPEAK[a]) {
       this.render('happy');
-      this.bubble.textContent = { factcheck: `🔍 Checking: ${act.text}`, act_as: `Ta-da! I'm your ${act.text}.`, tick: `✅ ${act.text}` }[a];
+      this.bubble.textContent = SPEAK[a](act.text);
       this.bubble.hidden = false;
-      if (a !== 'tick') this.fxItem(a === 'factcheck' ? '🔍' : roleEmoji(act.text), 'fx-fetch');
+      const prop = { factcheck: '🔍', look_up: '📖', cite: '🔖', use_tool: '🔧', ask_first: '✋' }[a] || (a === 'act_as' && roleEmoji(act.text));
+      if (prop) this.fxItem(prop, 'fx-fetch');
       await anim(a === 'act_as' ? 'spin' : 'talk', 1300);
     } else if (a === 'fetch') {
       this.fxItem(itemEmoji(act.item), 'fx-fetch');

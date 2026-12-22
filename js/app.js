@@ -538,6 +538,8 @@ const SNIPPETS = [
   ['Check-up', 'print("Hunger:", pet.hunger)\nprint("Energy:", pet.energy)\nif pet.is_hungry():\n    pet.eat("pizza")\nelse:\n    pet.play("ball")'],
   ['Toy tokens', 'from toyai import split_tokens, count_tokens\n\ntext = "Tokenisation is surprisingly fun!"\nprint(split_tokens(text))\nprint(count_tokens(text), "toy tokens")'],
   ['Toy writer', 'from toyai import NextWord\n\nmodel = NextWord("the cat sat on the mat and the cat ran to the door")\nprint(model.odds("the"))\npet.chatter(model.write("the", 6, temperature=1, seed=3))'],
+  ['Toy search', 'from toyai import search\n\nnotes = ["Dogs are welcome", "Lunch is at noon", "Free parking"]\nprint(search("Can I bring my puppy?", notes))'],
+  ['Toy agent', 'from toyai import pretend_decide\n\nresults = {"check_tables": 6, "book_table": "booked"}\nseen = []\nfor turn in range(5):\n    move = pretend_decide("Book 4 seats on Friday", seen)\n    print(move)\n    if move["tool"] == "finish":\n        break\n    seen.append((move["tool"], results[move["tool"]]))'],
   ['Dance party', 'for i in range(4):\n    pet.dance()\n    pet.say(f"Move {i + 1}!")'],
 ];
 
@@ -604,7 +606,7 @@ function screenPet(tab = 'color') {
   app.querySelectorAll('.trick:not(.locked)').forEach(b => b.onclick = () => {
     if (!s.hatched) return toast('🥚 Hatch your egg first by finishing a lesson!');
     sfx('tap');
-    ps.play([{ a: b.dataset.name, text: TRICKS.find(t => t.name === b.dataset.name)?.demo || b.dataset.name === 'sing' ? 'La la la!' : 'Hi!', food: 'apple', toy: 'ball', item: 'stick', colour: 'blue', thing: 'castle' }]);
+    ps.play([{ a: b.dataset.name, text: TRICKS.find(t => t.name === b.dataset.name)?.demo || (b.dataset.name === 'sing' ? 'La la la!' : 'Hi!'), food: 'apple', toy: 'ball', item: 'stick', colour: 'blue', thing: 'castle' }]);
   });
   app.querySelector('.rename').onclick = () => {
     const n = prompt('New name for your pet:', s.pet.name);

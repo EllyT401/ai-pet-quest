@@ -95,4 +95,32 @@ export const BITES = [
       { type: 'better', q: 'You\'re pulling phone numbers from a contact list. Which is safer?', options: ['Give me a phone number for everyone on the list.', 'Give me the phone number for each person. If there isn\'t one, write "none listed".'], answer: 1, reasons: ['Missing numbers have an honest answer', 'It finds hidden numbers', 'It sounds friendlier'], reason: 0, explain: 'Now a gap in the list shows up as a gap, not as a made-up number.' },
     ],
   },
+  {
+    id: 'b-openbook', subject: 'rag', title: 'The open-book trick',
+    steps: [
+      { type: 'learn', title: 'One idea: look it up first', text: 'An AI hasn\'t read your workplace\'s documents. **RAG** fixes that: the app finds the right page, adds it to the prompt, then the AI answers from it.\n\nThink of it as an open-book exam.' },
+      { type: 'mcq', q: 'A RAG helper gives an old closing time. What do you check first?', options: ['Whether an old document is still in its library', 'Whether the AI is tired', 'Whether the question was polite'], answer: 0, explain: 'It answers from what it finds. If an old page is there, it may well find it.' },
+    ],
+  },
+  {
+    id: 'b-source', subject: 'rag', title: 'Open the source',
+    steps: [
+      { type: 'learn', title: 'One idea: a citation isn\'t proof', text: 'When an AI shows a source, **open it**. Does the page really say that?\n\nSometimes the link is real but doesn\'t back up the claim.' },
+      { type: 'bucket', q: 'Source: "The hall seats 120 people." Does it back up the claim?', buckets: ['✅ Yes', '❌ No'], items: [{ t: 'The hall can seat 100 guests', b: 0 }, { t: 'The hall has a kitchen', b: 1 }, { t: 'You can\'t seat 200 there', b: 0 }, { t: 'Hall hire is free', b: 1 }], explain: 'The kitchen might exist, but this source doesn\'t say so.' },
+    ],
+  },
+  {
+    id: 'b-loop', subject: 'agent', title: 'Chat or agent?',
+    steps: [
+      { type: 'learn', title: 'One idea: agents act', text: 'A chatbot **tells** you how. An **AI agent** has a go at **doing** it: it takes a step, looks at what happened, then picks the next step.\n\nThat makes it more useful, and more important to keep an eye on.' },
+      { type: 'mcq', q: 'Which of these is an agent at work?', options: ['It tries a supplier, finds no stock, then tries another', 'It writes a poem about suppliers', 'It explains what a supplier is'], answer: 0, explain: 'It acted, looked at the result and chose what to do next.' },
+    ],
+  },
+  {
+    id: 'b-undo', subject: 'agent', title: 'Can it be undone?',
+    steps: [
+      { type: 'learn', title: 'One idea: pause before the point of no return', text: 'Before letting an AI act for you, ask: **can this be undone?**\n\nDrafts and searches are easy to undo. Sending, paying, deleting and posting aren\'t, so a person should approve those.' },
+      { type: 'bucket', q: 'Go ahead, or ask a person first?', buckets: ['🟢 Go ahead', '✋ Ask first'], items: [{ t: 'Draft a reply', b: 0 }, { t: 'Send a refund', b: 1 }, { t: 'Look up a bus time', b: 0 }, { t: 'Post to the public page', b: 1 }], explain: 'Reading and drafting are low risk. The other two are hard to take back.' },
+    ],
+  },
 ];

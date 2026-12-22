@@ -50,4 +50,33 @@ export const SIMS = {
         <p class="sim-line">Using <b>${used}</b> of ${v} tokens. The model can see <b>${keep.filter(Boolean).length}</b> of ${data.messages.length} messages.</p>`;
     },
   },
+  // Cut a passage into chunks and see which facts get separated.
+  chunk: {
+    label: 'Chunk size', min: 4, max: 40, step: 2, start: 4, fmt: v => `${v} words`,
+    view(v, data) {
+      const words = data.text.split(/\s+/);
+      const chunks = [];
+      for (let k = 0; k < words.length; k += v) chunks.push(words.slice(k, k + v).join(' '));
+      const whole = data.facts.filter(f => chunks.some(ch => ch.includes(f))).length;
+      return `<div class="chunks">${chunks.map((ch, k) => `<div class="chunk"><small>Chunk ${k + 1}</small>${esc(ch)}</div>`).join('')}</div>
+        <p class="sim-line"><b>${chunks.length}</b> chunk${chunks.length === 1 ? '' : 's'}. Sentences kept whole: <b>${whole}</b> of ${data.facts.length}.</p>`;
+    },
+  },
+  // Take the top few search results. data.notes = [[text, isUseful]], best match first.
+  topk: {
+    label: 'Notes to fetch', min: 1, max: 6, step: 1, start: 1, fmt: v => `top ${v}`,
+    view(v, data) {
+      const kept = data.notes.slice(0, v);
+      return `<div class="chunks tight">${data.notes.map(([t, ok], k) => `<div class="chunk ${k < v ? (ok ? 'yes' : 'noise') : 'gone'}">${k < v ? (ok ? '✅' : '🟡') : `${k + 1}.`} ${esc(t)}</div>`).join('')}</div>
+        <p class="sim-line">✅ Useful: <b>${kept.filter(n => n[1]).length}</b> of ${data.notes.filter(n => n[1]).length} · 🟡 Clutter: <b>${kept.filter(n => !n[1]).length}</b></p>`;
+    },
+  },
+  // Small slips add up over a long job.
+  reliability: {
+    label: 'Each step goes right', min: 80, max: 100, step: 1, start: 80, fmt: v => `${v}% of the time`,
+    view(v) {
+      return `<p class="sim-line">Chance the <b>whole job</b> goes right:</p>
+        <div class="bars">${[1, 5, 10, 20].map(n => { const p = (v / 100) ** n * 100; return `<div class="bar-row"><span>${n} step${n === 1 ? '' : 's'}</span><i><em style="width:${p.toFixed(1)}%"></em></i><b>${Math.round(p)}%</b></div>`; }).join('')}</div>`;
+    },
+  },
 };

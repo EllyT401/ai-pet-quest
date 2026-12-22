@@ -1,6 +1,6 @@
 // Offline support. App files: network first (so updates arrive), falling back to the cache.
 // Python engine, fonts and icons: cache first (they're big and rarely change).
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `aiquest-shell-${VERSION}`;
 const BIG = 'aiquest-engine-314.0.8';
 // Other apps share this site, and caches are shared too. Only ever tidy up our own.
@@ -17,6 +17,10 @@ const SHELL_FILES = [
   'js/content/llm2.js', 'js/content/llm2-project.js',
   'js/content/prompt1.js', 'js/content/prompt1-project.js',
   'js/content/prompt2.js', 'js/content/prompt2-project.js',
+  'js/content/rag1.js', 'js/content/rag1-project.js',
+  'js/content/rag2.js', 'js/content/rag2-project.js',
+  'js/content/agent1.js', 'js/content/agent1-project.js',
+  'js/content/agent2.js', 'js/content/agent2-project.js',
 ];
 const BIG_FILES = [
   'vendor/pyodide/pyodide.mjs', 'vendor/pyodide/pyodide.asm.mjs', 'vendor/pyodide/pyodide.asm.wasm',

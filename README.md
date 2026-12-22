@@ -9,13 +9,15 @@ It assumes basic Python and aims for practical understanding you can explain to 
 
 ## What's inside
 
-**So far:** 4 worlds, 24 lessons and 4 projects. The plan is 10 worlds, 60 lessons and 10 projects.
+**So far:** 8 worlds, 48 lessons and 8 projects. The plan is 10 worlds, 60 lessons and 10 projects.
 
 | Subject | Worlds |
 |---|---|
 | LLM basics | Token Town, Reality Reef |
 | Prompting | Prompt Plaza, Workshop Wharf |
-| RAG, AI agents, Machine learning | Coming soon |
+| RAG | Library Lake, Source Summit |
+| AI agents | Toolbox Town, Guardrail Gorge |
+| Machine learning | Coming soon |
 
 - **Five subjects,** all open from day one. Lessons unlock in order inside a subject.
 - **Concept steps:** sort into buckets, match pairs, pick the better prompt and say why,
@@ -32,7 +34,8 @@ It assumes basic Python and aims for practical understanding you can explain to 
 
 ## Honest about what's pretend
 
-- `py/toyai.py` is a tiny pretend tokeniser, next-word model and scripted message sorter.
+- `py/toyai.py` is a tiny pretend tokeniser, next-word model, topic search and scripted
+  stand-ins for a message sorter and an agent.
   It isn't a real LLM, and the app says so wherever it's used. Slider simulations are labelled too.
 - Prompt checks (`js/prompt-check.js`) look for tell-tale words. They're a rough guide,
   not real grading, and the app says that as well.
