@@ -14,6 +14,10 @@ import agent1 from './agent1.js';
 import agent1p from './agent1-project.js';
 import agent2 from './agent2.js';
 import agent2p from './agent2-project.js';
+import ml1 from './ml1.js';
+import ml1p from './ml1-project.js';
+import ml2 from './ml2.js';
+import ml2p from './ml2-project.js';
 import { TRICKS } from './tricks.js';
 
 // Every subject is open from day one. Worlds unlock in order inside a subject.
@@ -25,8 +29,8 @@ export const SUBJECTS = [
   { id: 'ml', title: 'Machine learning', short: 'ML', emoji: '📈' },
 ];
 
-export const WORLDS = [llm1, llm2, prompt1, prompt2, rag1, rag2, agent1, agent2];
-export const PROJECTS = [llm1p, llm2p, prompt1p, prompt2p, rag1p, rag2p, agent1p, agent2p];
+export const WORLDS = [llm1, llm2, prompt1, prompt2, rag1, rag2, agent1, agent2, ml1, ml2];
+export const PROJECTS = [llm1p, llm2p, prompt1p, prompt2p, rag1p, rag2p, agent1p, agent2p, ml1p, ml2p];
 
 // Each world's last lesson ends with a bonus step teaching its new pet trick.
 for (const w of WORLDS) {
@@ -38,6 +42,4 @@ for (const w of WORLDS) {
 
 // Shown on the map as "coming soon" so the path ahead is visible.
 export const COMING_SOON = [
-  { subject: 'ml', title: 'Pattern Park', emoji: '🎡', blurb: 'Features, labels, training and testing.' },
-  { subject: 'ml', title: 'Judgement Junction', emoji: '🚦', blurb: 'Fair measures, messy data and explaining results.' },
 ];

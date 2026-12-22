@@ -1,5 +1,8 @@
 // Main-thread wrapper around the Python worker: loading status, timeouts, restarts.
+import { usesML } from './ml.js';
+
 const TIMEOUT_MS = 6000;
+const ML_TIMEOUT_MS = 20000; // training a model on an older phone can take a while
 
 let worker = null;
 let readyPromise = null;
@@ -16,8 +19,20 @@ export const onPythonSlow = fn => slowListeners.add(fn);
 const tellSlow = why => slowListeners.forEach(fn => fn(why));
 export function retryPython() { restart(); }
 
+// The machine learning toolkit sits on top of Python and has its own status.
+let mlPromise = null;
+let isML = false;
+let wantML = false;
+const mlListeners = new Set();
+const emitML = () => mlListeners.forEach(fn => fn(isML));
+
 function emit() { listeners.forEach(fn => fn(isReady)); }
 export function onPythonStatus(fn) { listeners.add(fn); fn(isReady); return () => listeners.delete(fn); }
+// Tell me when Python is ready for this kind of code.
+export function onReadyFor(ml, fn) {
+  if (!ml) return onPythonStatus(fn);
+  mlListeners.add(fn); fn(isML); return () => mlListeners.delete(fn);
+}
 export function pythonReady() { return isReady; }
 
 function spawn() {
@@ -58,8 +73,11 @@ function restart() {
   // Nothing is listening to the old worker now, so don't leave its callers waiting.
   pending.forEach(p => { clearTimeout(p.timer); p.reject(new Error('Python was restarted')); });
   pending.clear();
+  mlPromise = null;
+  isML = false;
   emit();
-  ensurePython().catch(() => {});
+  emitML();
+  (wantML ? ensureML() : ensurePython()).catch(() => {});
 }
 
 export function ensurePython() {
@@ -79,11 +97,26 @@ export function ensurePython() {
   return readyPromise;
 }
 
+export function ensureML() {
+  wantML = true;
+  if (!mlPromise) {
+    const slow = setTimeout(() => tellSlow('slow'), SLOW_MS * 2);
+    const mine = ensurePython().then(() => send({ type: 'ml' })).then(() => { clearTimeout(slow); isML = true; emitML(); }).catch(err => {
+      clearTimeout(slow);
+      if (mlPromise === mine) { mlPromise = null; tellSlow('failed'); }
+      throw err;
+    });
+    mlPromise = mine;
+  }
+  return mlPromise;
+}
+
 // Returns harness result: { ok, output, error, actions, passed, feedback }
 export async function runPython(code, options = {}) {
-  await ensurePython();
   const clean = cleanCode(code);
-  const res = await send({ type: 'run', code: clean, options }, TIMEOUT_MS);
+  const ml = usesML(clean);
+  await (ml ? ensureML() : ensurePython());
+  const res = await send({ type: 'run', code: clean, options }, ml ? ML_TIMEOUT_MS : TIMEOUT_MS);
   if (res.timedOut) {
     return {
       ok: false, output: '', actions: [], passed: false,

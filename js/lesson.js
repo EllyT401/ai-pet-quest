@@ -1,7 +1,8 @@
 // Plays a list of steps: explanations, quizzes, puzzles and code challenges.
 import { md, esc, codeBlock } from './markup.js';
 import { createEditor } from './editor.js';
-import { runPython, ensurePython, onPythonStatus } from './python.js';
+import { runPython, ensurePython, ensureML, onReadyFor } from './python.js';
+import { stepUsesML } from './ml.js';
 import { PetStage } from './pet.js';
 import { sfx, buzz } from './fx.js';
 import { CONCEPT_STEPS, simplified } from './steps.js';
@@ -35,7 +36,7 @@ export function playSteps(root, steps, opts) {
   let pos = 0;
   let cleanup = [];
 
-  if (steps.some(needsPython)) ensurePython().catch(() => {});
+  if (steps.some(needsPython)) (steps.some(stepUsesML) ? ensureML() : ensurePython()).catch(() => {});
 
   root.innerHTML = `
     <div class="lesson" style="--world:${opts.color || 'var(--violet)'}">
@@ -257,10 +258,11 @@ export function playSteps(root, steps, opts) {
     setFoot(`<button class="btn hint-btn">💡 Hint</button><button class="btn big go run" disabled>Loading Python…</button>`);
     const runBtn = footRow.querySelector('.run');
     const hintBtn = footRow.querySelector('.hint-btn');
-    const off = onPythonStatus(ready => {
+    const waiting = stepUsesML(s) ? 'Loading toolkit…' : 'Loading Python…';
+    const off = onReadyFor(stepUsesML(s), ready => {
       if (!runBtn.isConnected || runBtn.dataset.busy) return;
       runBtn.disabled = !ready;
-      runBtn.textContent = ready ? '▶ Run code' : 'Loading Python…';
+      runBtn.textContent = ready ? '▶ Run code' : waiting;
     });
     cleanup.push(off, () => stage && stage.stop());
 
@@ -341,7 +343,8 @@ export function playSteps(root, steps, opts) {
     const outEl = document.createElement('div');
     outEl.className = 'output-area';
     wrap.appendChild(outEl);
-    const off = onPythonStatus(ready => { if (!btn.dataset.busy) { btn.disabled = !ready; btn.textContent = ready ? label : 'Loading Python…'; } });
+    const waiting = stepUsesML(s) ? 'Loading toolkit…' : 'Loading Python…';
+    const off = onReadyFor(stepUsesML(s), ready => { if (!btn.dataset.busy) { btn.disabled = !ready; btn.textContent = ready ? label : waiting; } });
     btn.onclick = async () => {
       btn.dataset.busy = '1';
       btn.disabled = true;

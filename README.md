@@ -9,7 +9,7 @@ It assumes basic Python and aims for practical understanding you can explain to 
 
 ## What's inside
 
-**So far:** 8 worlds, 48 lessons and 8 projects. The plan is 10 worlds, 60 lessons and 10 projects.
+**10 worlds, 60 lessons and 10 projects.**
 
 | Subject | Worlds |
 |---|---|
@@ -17,7 +17,7 @@ It assumes basic Python and aims for practical understanding you can explain to 
 | Prompting | Prompt Plaza, Workshop Wharf |
 | RAG | Library Lake, Source Summit |
 | AI agents | Toolbox Town, Guardrail Gorge |
-| Machine learning | Coming soon |
+| Machine learning | Pattern Park, Judgement Junction |
 
 - **Five subjects,** all open from day one. Lessons unlock in order inside a subject.
 - **Concept steps:** sort into buckets, match pairs, pick the better prompt and say why,
@@ -66,6 +66,7 @@ then `npx playwright install chromium webkit`).
 python3 -m http.server 8000        # then open http://localhost:8000
 node tools/validate.mjs            # checks content and runs every example in Pyodide
 node tools/prompt-check.test.mjs   # tries the prompt checks on real phrasings
+node tools/e2e.mjs --ml            # the scikit-learn download: interrupted, retried and offline
 node tools/e2e.mjs                 # plays every lesson on an iPhone 13 profile
 node tools/e2e.mjs --webkit        # the same in Safari's engine
 node tools/e2e.mjs --wrong         # gets every step wrong first
@@ -74,6 +75,8 @@ node tools/e2e.mjs --app           # screens, 2-minute mode, backup and offline
 
 - Lessons are in `js/content/`. See **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**.
 - Workbench templates are in `js/content/templates.js`.
+- `js/ml.js` fetches scikit-learn (about 22 MB) the first time it's needed, or from the
+  **Me** tab. It isn't part of the normal install.
 - `js/steps.js` draws the concept steps, and `js/sims.js` holds the slider simulations.
 - `sw.js` makes it work offline. Add new files to its list (the validator checks) and bump
   `VERSION` if an update doesn't show up.
@@ -86,5 +89,7 @@ and never delete a cache that isn't ours.
 
 ## Credits
 
+- Machine learning: [scikit-learn](https://github.com/scikit-learn/scikit-learn), [NumPy](https://github.com/numpy/numpy) and
+  [SciPy](https://github.com/scipy/scipy) (BSD-3-Clause), with joblib and threadpoolctl (BSD-3-Clause), in `vendor/pyodide/`.
 - Python in the browser: [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0), in `vendor/pyodide/`.
 - Font: [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License), in `fonts/`.

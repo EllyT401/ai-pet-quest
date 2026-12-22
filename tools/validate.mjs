@@ -10,6 +10,8 @@ import { TRICKS } from '../js/content/tricks.js';
 import { TERMS } from '../js/content/glossary.js';
 import { BITES } from '../js/content/bites.js';
 import { TEMPLATES } from '../js/content/templates.js';
+import { ML_FILES, usesML } from '../js/ml.js';
+import { createHash } from 'node:crypto';
 import { SIMS } from '../js/sims.js';
 import { RULES, checkPrompt } from '../js/prompt-check.js';
 import { loadPyodide } from '../vendor/pyodide/pyodide.mjs';
@@ -45,6 +47,9 @@ const NO_TERMS = new Set(['options', 'reasons', 'lines', 'pairs', 'items', 'buck
 function scanText(v, where, key = '') {
   if (typeof v === 'string') {
     for (const [re, why] of DATED) if (re.test(v)) err(where, `${why}: ${JSON.stringify(v.match(re)[0])}`);
+    // Python lists such as [[1]] aren't glossary links.
+    if (/^(?:code|starter|solution|py)$/.test(key)) return;
+    v = v.replace(/`[^`]+`/g, '');
     for (const m of v.matchAll(/\[\[([\w-]+)(?:\|[^\]]+)?\]\]/g)) {
       if (!TERMS[m[1]]) err(where, `unknown glossary term [[${m[1]}]]`);
       if (NO_TERMS.has(key)) err(where, `glossary links can't go inside "${key}"`);
@@ -195,12 +200,24 @@ if (!only) {
   for (const dir of ['js', 'js/content', 'css', 'py']) for (const f of readdirSync(path.join(root, dir))) {
     if (/\.(js|css|py)$/.test(f) && !listed.has(`${dir}/${f}`)) err('sw.js', `${dir}/${f} isn't cached, so it won't work offline`);
   }
+  // The machine learning toolkit: right files, right sizes, matching the official fingerprints.
+  const lock = Object.values(JSON.parse(readFileSync(path.join(root, 'vendor/pyodide/pyodide-lock.json'), 'utf8')).packages);
+  for (const [name, size] of ML_FILES) {
+    const file = path.join(root, 'vendor/pyodide', name);
+    if (!existsSync(file)) { err('js/ml.js', `missing file ${name}`); continue; }
+    const body = readFileSync(file);
+    if (body.length !== size) err('js/ml.js', `${name} is ${body.length} bytes, not ${size}`);
+    if (createHash('sha256').update(body).digest('hex') !== lock.find(p => p.file_name === name)?.sha256) err('js/ml.js', `${name} doesn't match its fingerprint`);
+  }
+  const big = f => readFileSync(path.join(root, f), 'utf8').match(/'(aiquest-engine-[^']+)'/)[1];
+  if (big('sw.js') !== big('js/ml.js')) err('js/ml.js', 'uses a different cache from sw.js');
   // Shared site: nothing may use the Python app's names.
   const files = ['sw.js', 'index.html', ...readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
   for (const f of files) if (/['"`]pypet-/.test(readFileSync(path.join(root, f), 'utf8'))) err(f, 'uses a python-pet-quest storage or cache name');
 }
 
 const py = await loadPyodide();
+if (jobs.some(j => usesML(j.code))) await py.loadPackage('scikit-learn', { messageCallback: () => {} });
 for (const f of ['harness.py', 'toyai.py']) py.FS.writeFile(`/home/pyodide/${f}`, readFileSync(path.join(root, 'py', f), 'utf8'));
 py.runPython('import sys\nsys.path.insert(0, "/home/pyodide")\nimport harness');
 const harness = py.globals.get('harness');

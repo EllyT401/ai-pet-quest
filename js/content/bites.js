@@ -123,4 +123,25 @@ export const BITES = [
       { type: 'bucket', q: 'Go ahead, or ask a person first?', buckets: ['🟢 Go ahead', '✋ Ask first'], items: [{ t: 'Draft a reply', b: 0 }, { t: 'Send a refund', b: 1 }, { t: 'Look up a bus time', b: 0 }, { t: 'Post to the public page', b: 1 }], explain: 'Reading and drafting are low risk. The other two are hard to take back.' },
     ],
   },
+  {
+    id: 'b-unseen', subject: 'ml', title: 'Test on something new',
+    steps: [
+      { type: 'learn', title: 'One idea: hide some examples', text: 'A model can look perfect on examples it\'s already seen, just like a student who has the exam answers.\n\nSo keep some examples **hidden** while it learns, then test it on those. That\'s the honest score.' },
+      { type: 'mcq', q: 'A supplier says "99% accurate". What do you ask first?', options: ['Was that on data it had never seen?', 'Can we have it in blue?', 'Is 100% coming soon?'], answer: 0, explain: 'Then ask if the test data looked like yours.' },
+    ],
+  },
+  {
+    id: 'b-rare', subject: 'ml', title: 'When 95% means nothing',
+    steps: [
+      { type: 'learn', title: 'One idea: beat the lazy guess', text: 'If 95 of 100 parcels arrive safely, a "model" that always says **safe** is 95% accurate, and it never spots a problem.\n\nAlways compare with the lazy guess.' },
+      { type: 'bucket', q: 'Which mistake is usually worse here?', buckets: ['🔔 False alarm', '😶 Miss'], items: [{ t: 'Smoke detector', b: 1 }, { t: 'Accusing someone of cheating', b: 0 }, { t: 'Checking for a cracked climbing rope', b: 1 }], explain: 'It depends on who gets hurt, so people should decide, not the model.' },
+    ],
+  },
+  {
+    id: 'b-cause', subject: 'ml', title: 'Together isn\'t because',
+    steps: [
+      { type: 'learn', title: 'One idea: a link isn\'t a cause', text: 'Ice cream sales and sunburn rise together. Ice cream doesn\'t cause sunburn. **Sunny days** cause both.\n\nModels are great at spotting links. They don\'t tell you why.' },
+      { type: 'mcq', q: 'Staff who use the gym take fewer sick days. What can you say for sure?', options: ['The two go together', 'The gym prevents illness', 'Sick days stop people exercising'], answer: 0, explain: 'Any of those stories could be true. You\'d need a proper trial to find out.' },
+    ],
+  },
 ];

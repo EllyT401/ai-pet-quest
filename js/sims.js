@@ -79,4 +79,33 @@ export const SIMS = {
         <div class="bars">${[1, 5, 10, 20].map(n => { const p = (v / 100) ** n * 100; return `<div class="bar-row"><span>${n} step${n === 1 ? '' : 's'}</span><i><em style="width:${p.toFixed(1)}%"></em></i><b>${Math.round(p)}%</b></div>`; }).join('')}</div>`;
     },
   },
+  // One feature, one cut-off: the simplest possible "model".
+  split: {
+    label: 'Cut-off', min: 0, max: 20, step: 1, start: 2, fmt: v => `${v}`, badge: '🎭 Simulation: made-up data',
+    view(v, data) {
+      const right = data.dots.filter(([x, yes]) => (x > v) === yes).length;
+      return `<div class="numline"><i class="cut" style="left:${v * 5}%"></i>${data.dots.map(([x, yes]) => `<span class="${(x > v) === yes ? '' : 'miss'}" style="left:${x * 5}%">${yes ? data.yes[0] : data.no[0]}</span>`).join('')}</div>
+        <p class="sim-line">${esc(data.unit)} more than <b>${v}</b> → guess ${data.yes[0]} ${esc(data.yes[1])}. Right: <b>${right}</b> of ${data.dots.length}.</p>`;
+    },
+  },
+  // How picky should an alarm be? data.items = [[score, isReal]]
+  threshold: {
+    label: 'Flag when the score is at least', min: 5, max: 95, step: 5, start: 95, fmt: v => `${v}%`, badge: '🎭 Simulation: made-up data',
+    view(v, data) {
+      const real = data.items.filter(x => x[1]).length;
+      const hit = data.items.filter(x => x[1] && x[0] >= v).length;
+      const wrong = data.items.filter(x => !x[1] && x[0] >= v).length;
+      return `<div class="scores">${data.items.map(([p, r]) => `<span class="${p >= v ? 'on' : ''}">${r ? data.real : data.fine}<small>${p}</small></span>`).join('')}</div>
+        <p class="sim-line">Caught: <b>${hit}</b> of ${real} ${data.real} · Missed: <b>${real - hit}</b> · False alarms: <b>${wrong}</b></p>`;
+    },
+  },
+  // Average results from training real decision trees on 30 made-up, slightly messy data sets.
+  depth: {
+    label: 'Questions the tree may ask in a row', min: 1, max: 10, step: 1, start: 10, fmt: v => `${v}`, badge: '🎭 Real results, made-up data',
+    view(v) {
+      const [seen, fresh] = [[73, 70], [84, 78], [86, 76], [90, 74], [92, 72], [95, 71], [97, 70], [98, 69], [99, 69], [99, 69]][v - 1];
+      return `<div class="bars">${[['Practice data', seen], ['New data', fresh]].map(([n, p]) => `<div class="bar-row"><span>${n}</span><i><em style="width:${p}%"></em></i><b>${p}%</b></div>`).join('')}</div>
+        <p class="sim-line">Gap between them: <b>${seen - fresh}</b> points</p>`;
+    },
+  },
 };

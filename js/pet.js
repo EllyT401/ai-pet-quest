@@ -218,6 +218,8 @@ const SPEAK = {
   cite: t => `🔖 ${t}`,
   use_tool: t => `🔧 Using: ${t}`,
   ask_first: t => `✋ May I ${t}?`,
+  predict: t => `🔮 I predict: ${t}`,
+  score: t => `📊 ${t}`,
 };
 export function roleEmoji(name) {
   const words = String(name || '').toLowerCase().split(/\W+/);
@@ -351,7 +353,7 @@ export class PetStage {
       this.render('happy');
       this.bubble.textContent = SPEAK[a](act.text);
       this.bubble.hidden = false;
-      const prop = { factcheck: '🔍', look_up: '📖', cite: '🔖', use_tool: '🔧', ask_first: '✋' }[a] || (a === 'act_as' && roleEmoji(act.text));
+      const prop = { factcheck: '🔍', look_up: '📖', cite: '🔖', use_tool: '🔧', ask_first: '✋', predict: '🔮', score: '📊' }[a] || (a === 'act_as' && roleEmoji(act.text));
       if (prop) this.fxItem(prop, 'fx-fetch');
       await anim(a === 'act_as' ? 'spin' : 'talk', 1300);
     } else if (a === 'fetch') {

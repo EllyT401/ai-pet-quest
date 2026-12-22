@@ -10,7 +10,8 @@ import * as S from './state.js';
 import { SPECIES, STAGES, PetStage, petSVG, stageFor, nextStage } from './pet.js';
 import { playSteps, renderOutput } from './lesson.js';
 import { createEditor } from './editor.js';
-import { runPython, ensurePython, onPythonStatus, onPythonSlow, retryPython } from './python.js';
+import { runPython, ensurePython, onPythonStatus, onReadyFor, onPythonSlow, retryPython } from './python.js';
+import { ML_SIZE, mlReady, checkML, saveML, usesML, stepUsesML } from './ml.js';
 import { esc, md, mdi, codeBlock } from './markup.js';
 import { sfx, buzz, confetti, toast } from './fx.js';
 
@@ -277,10 +278,53 @@ function screenMap() {
   if (n && Object.keys(s.completed).length) n.scrollIntoView({ block: 'center' });
 }
 
+// ---------- machine learning toolkit ----------
+// A big download, so ask first. Returns true if it's showing the question instead of the screen.
+function askForML(needed, then, back) {
+  if (!needed || mlReady()) return false;
+  const stop = new AbortController();
+  mount(`<main class="ml-gate" hidden>
+    <div class="ml-emoji">🧪</div>
+    <h1>Real machine learning ahead</h1>
+    <p class="lead">This part trains models with <b>scikit-learn</b>, a toolkit used by data teams everywhere.</p>
+    <p>It's a one-time download of about <b>${ML_SIZE}</b>. After that it works offline. If you're on mobile data, you might like to wait for wifi.</p>
+    <div class="ml-status" role="status"></div>
+    <button class="btn big ml-get">Download and start</button>
+    <button class="btn big ghost ml-later">Not now</button>
+  </main>`, 'screen-ml');
+  const box = app.querySelector('.ml-gate');
+  current = () => stop.abort();
+  checkML().then(ok => {
+    if (!box.isConnected) return;
+    if (ok) return then();
+    box.hidden = false;
+  });
+  box.querySelector('.ml-later').onclick = back;
+  box.querySelector('.ml-get').onclick = () => fetchML(box.querySelector('.ml-get'), box.querySelector('.ml-status'), stop.signal).then(ok => { if (ok && box.isConnected) then(); });
+  return true;
+}
+
+async function fetchML(btn, status, signal) {
+  btn.disabled = true;
+  btn.textContent = 'Downloading…';
+  status.innerHTML = '<div class="ml-bar"><i></i></div><p class="ml-pct">0%</p>';
+  try {
+    await saveML(p => { status.querySelector('i').style.width = `${p}%`; status.querySelector('.ml-pct').textContent = `${p}%`; }, signal);
+    return true;
+  } catch (err) {
+    if (err.name === 'AbortError') return false;
+    status.innerHTML = `<p class="ml-fail">⚠️ That didn't finish. Check your connection and try again. Anything already downloaded is kept.</p>`;
+    btn.disabled = false;
+    btn.textContent = 'Try again';
+    return false;
+  }
+}
+
 // ---------- lesson ----------
 function screenLesson(id) {
   const lesson = lessonById(id);
   if (!lesson || !isUnlocked(lesson)) return go('#/map');
+  if (askForML(lesson.steps.some(stepUsesML), () => screenLesson(id), () => go('#/map'))) return;
   S.setSetting('lastSubject', lesson.world.subject);
   mount('<div class="lesson-root"></div>', 'screen-lesson');
   const player = playSteps(app.querySelector('.lesson-root'), lesson.steps, {
@@ -539,6 +583,7 @@ const SNIPPETS = [
   ['Toy tokens', 'from toyai import split_tokens, count_tokens\n\ntext = "Tokenisation is surprisingly fun!"\nprint(split_tokens(text))\nprint(count_tokens(text), "toy tokens")'],
   ['Toy writer', 'from toyai import NextWord\n\nmodel = NextWord("the cat sat on the mat and the cat ran to the door")\nprint(model.odds("the"))\npet.chatter(model.write("the", 6, temperature=1, seed=3))'],
   ['Toy search', 'from toyai import search\n\nnotes = ["Dogs are welcome", "Lunch is at noon", "Free parking"]\nprint(search("Can I bring my puppy?", notes))'],
+  ['Real ML', 'from sklearn.tree import DecisionTreeClassifier\n\n# Hours of sun and mm of rain\nX = [[9, 0], [8, 1], [2, 12], [1, 20]]\ny = ["beach", "beach", "museum", "museum"]\nmodel = DecisionTreeClassifier(random_state=0)\nmodel.fit(X, y)\nprint(model.predict([[7, 2]])[0])'],
   ['Toy agent', 'from toyai import pretend_decide\n\nresults = {"check_tables": 6, "book_table": "booked"}\nseen = []\nfor turn in range(5):\n    move = pretend_decide("Book 4 seats on Friday", seen)\n    print(move)\n    if move["tool"] == "finish":\n        break\n    seen.append((move["tool"], results[move["tool"]]))'],
   ['Dance party', 'for i in range(4):\n    pet.dance()\n    pet.say(f"Move {i + 1}!")'],
 ];
@@ -565,9 +610,10 @@ function screenPlay() {
   async function run() {
     if (btn.disabled) return;
     localStorage.setItem('aiquest-playground', editor.value);
+    if (usesML(editor.value) && !await checkML()) { askForML(true, screenPlay, screenPlay); return; }
     btn.dataset.busy = '1';
     btn.disabled = true;
-    btn.textContent = 'Running…';
+    btn.textContent = usesML(editor.value) ? 'Running… (the toolkit may take a moment)' : 'Running…';
     const res = await runPython(editor.value, { pet_name: s.pet.name, locked: lockedTrickNames() }).catch(err => ({ ok: false, output: '', actions: [], error: { type: 'Error', message: String(err.message || err), hint: '' } }));
     delete btn.dataset.busy;
     btn.disabled = false;
@@ -699,6 +745,7 @@ function screenNotes() {
 function screenProject(id) {
   const p = projectById(id);
   if (!p || !worldDone(worldById(p.world))) return go('#/map');
+  if (askForML(p.steps.some(stepUsesML), () => screenProject(id), () => go('#/map'))) return;
   mount('<div class="lesson-root"></div>', 'screen-lesson');
   const w = worldById(p.world);
   const player = playSteps(app.querySelector('.lesson-root'), p.steps, {
@@ -773,6 +820,12 @@ function screenMe() {
           ? '<p>In Safari, tap the <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>.</p>'
           : '<p>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>`}
     </section>
+    <section class="card ml-card">
+      <h2>Machine learning, offline</h2>
+      <p class="muted small ml-text">The Machine Learning lessons use a one-time ${ML_SIZE} download. Save it now to use them without internet.</p>
+      <div class="ml-status" role="status"></div>
+      <button class="btn ghost ml-save">⬇️ Save for offline</button>
+    </section>
     <section class="card">
       <h2>Backup</h2>
       <p class="muted small">Your progress lives on this device. Save a backup file to move it to another phone.</p>
@@ -785,6 +838,10 @@ function screenMe() {
   app.querySelector('.sound').onchange = e => { S.setSetting('sound', e.target.checked); sfx('tap'); };
   const ib = app.querySelector('.install');
   if (ib) ib.onclick = installApp;
+  const mlBtn = app.querySelector('.ml-save');
+  const showSaved = () => { if (!mlBtn.isConnected) return; mlBtn.hidden = true; app.querySelector('.ml-card .ml-status').innerHTML = ''; app.querySelector('.ml-text').textContent = '✅ Saved on this device. The Machine Learning lessons work offline.'; };
+  checkML().then(ok => { if (ok) showSaved(); });
+  mlBtn.onclick = () => fetchML(mlBtn, app.querySelector('.ml-card .ml-status')).then(ok => { if (ok) showSaved(); });
   app.querySelector('.export').onclick = () => {
     const blob = new Blob([S.exportData()], { type: 'application/json' });
     const a = document.createElement('a');
@@ -838,6 +895,7 @@ function showSlow() {
   document.body.appendChild(bar);
 }
 onPythonSlow(why => { slowWhy = why; showSlow(); });
+onReadyFor(true, ready => { if (ready) { slowWhy = null; showSlow(); } });
 onPythonStatus(ready => { if (ready) { slowWhy = null; showSlow(); } });
 // Screens and steps change without a reload, so keep the message in step with them.
 setInterval(() => { if (slowWhy || document.querySelector('.py-slow')) { if (!document.querySelector('.py-slow') || ![...app.querySelectorAll('.run, .run-small')].some(b => b.disabled)) showSlow(); } }, 1000);

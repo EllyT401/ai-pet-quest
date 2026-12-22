@@ -37,6 +37,8 @@ TRICKS = {
     "cite": "Source Summit",
     "use_tool": "Toolbox Town",
     "ask_first": "Guardrail Gorge",
+    "predict": "Pattern Park",
+    "score": "Judgement Junction",
 }
 
 
@@ -144,6 +146,12 @@ class Pet:
 
     def ask_first(self, action="eat the cake"):
         self._do("ask_first", text=str(action))
+
+    def predict(self, guess="dinner time"):
+        self._do("predict", text=str(guess))
+
+    def score(self, right=9, total=10):
+        self._do("score", text=f"{right} out of {total}")
 
     def fetch(self, item="ball"):
         self.energy = self._clamp(self.energy - 1)
