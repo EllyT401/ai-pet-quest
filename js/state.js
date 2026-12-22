@@ -86,6 +86,8 @@ const fresh = () => ({
   projects: {}, // projectId -> { stars, times, last }
   terms: {}, // glossary term id -> day first met
   bites: {}, // quick idea id -> day last seen
+  prompts: [], // saved in the workbench: { text, day }
+  draft: '', // unfinished workbench prompt
   explains: {}, // stepKey -> your own explanation
   lastSubject: null, // so Continue follows the subject you're studying
   sound: true,
@@ -311,6 +313,11 @@ export function meetTerms(ids) {
 // Your own explanations show up in Notes.
 export function saveExplain(id, i, text) { state.explains[`${id}:${i}`] = text.slice(0, 1200); save(); }
 export const explainsFor = id => Object.entries(state.explains).filter(([k]) => k.startsWith(id + ':')).map(([, t]) => t);
+export function savePrompt(text) {
+  state.prompts = [{ text, day: dayKey() }, ...state.prompts.filter(p => p.text !== text)].slice(0, 30);
+  save();
+}
+export function deletePrompt(i) { state.prompts.splice(i, 1); save(); }
 export function seeBite(id) { state.bites[id] = dayKey(); save(); }
 
 const APP = 'ai-pet-quest';

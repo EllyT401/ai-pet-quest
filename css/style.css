@@ -623,3 +623,18 @@ main { padding: 8px 16px calc(96px + var(--safe-b)); }
 .say { background: #f0fdf4; border-radius: 12px; padding: 8px 12px; font-size: .95rem; margin-top: 8px; }
 .say p { margin: 0; }
 .say.mine { background: #fff7ed; }
+
+/* ---------- prompt workbench ---------- */
+.benchpage { padding-bottom: 40px; }
+.benchpage .btn:disabled { opacity: .5; }
+.bench-h { margin: 22px 0 8px; }
+.gaps { min-height: 1.4em; margin: 0 0 8px; font-weight: 700; color: #9a3412; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pill { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 7px 11px; font-weight: 700; font-size: .88rem; color: var(--muted); }
+.pill.on { background: #dcfce7; border-color: #86efac; color: #14532d; }
+.tipline { min-height: 1.4em; }
+.saved-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.saved-row .open { flex: 1; min-width: 0; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: .92rem; }
+
+.py-slow { position: fixed; left: 12px; right: 12px; top: calc(56px + var(--safe-t)); max-width: 536px; margin: 0 auto; z-index: 80; display: flex; align-items: center; gap: 12px; background: #fffbeb; border: 2px solid #fde68a; border-radius: 16px; padding: 10px 12px; font-weight: 700; font-size: .92rem; box-shadow: 0 6px 18px rgba(43, 35, 80, .18); }
+.py-slow .btn { flex: none; padding: .6em .9em; font-size: .9rem; }

@@ -2,13 +2,15 @@
 import { SUBJECTS, WORLDS, PROJECTS, COMING_SOON } from './content/index.js';
 import { TERMS } from './content/glossary.js';
 import { BITES } from './content/bites.js';
+import { TEMPLATES } from './content/templates.js';
+import { RULES, checkPrompt, ROUGH_NOTE } from './prompt-check.js';
 import { isScored } from './content/util.js';
 import { TRICKS, BASIC_TRICKS } from './content/tricks.js';
 import * as S from './state.js';
 import { SPECIES, STAGES, PetStage, petSVG, stageFor, nextStage } from './pet.js';
 import { playSteps, renderOutput } from './lesson.js';
 import { createEditor } from './editor.js';
-import { runPython, ensurePython, onPythonStatus } from './python.js';
+import { runPython, ensurePython, onPythonStatus, onPythonSlow, retryPython } from './python.js';
 import { esc, md, mdi, codeBlock } from './markup.js';
 import { sfx, buzz, confetti, toast } from './fx.js';
 
@@ -207,6 +209,7 @@ function screenHome() {
       <div class="quick-row">
         <button class="quick wide two-min">⏱️<span class="t"><b>2-minute mode</b><small>One quick idea${Object.keys(s.completed).length ? ', plus a few reviews' : ''}</small></span></button>
         <button class="quick practice" ${Object.keys(s.completed).length ? '' : 'disabled'}>${dueCount ? `<span class="badge">${dueCount}</span>` : ''}🧠<b>Smart review</b><small>${!Object.keys(s.completed).length ? 'Unlocks after a lesson' : dueCount ? `${dueCount} question${dueCount === 1 ? '' : 's'} due` : 'All caught up! Practise anyway'}</small></button>
+        <button class="quick wide bench">🧰<span class="t"><b>Prompt workbench</b><small>Draft a prompt to use at work</small></span></button>
         <button class="quick playground">🎮<b>Playground</b><small>Try code with ${esc(s.pet.name)}</small></button>
       </div>
       ${deferredInstall ? '<button class="install-banner">📲 Install AI Pet Quest on your home screen</button>' : ''}
@@ -226,6 +229,7 @@ function screenHome() {
   app.querySelector('.practice').onclick = () => go('#/practice');
   const pc = app.querySelector('.project-card');
   if (pc) pc.onclick = () => go('#/project/' + pc.dataset.id);
+  app.querySelector('.bench').onclick = () => go('#/bench');
   app.querySelector('.playground').onclick = () => go('#/play');
   const ib = app.querySelector('.install-banner');
   if (ib) ib.onclick = installApp;
@@ -350,7 +354,7 @@ function finishLesson(lesson, results, steps) {
     const ps = new PetStage(stageEl, look);
     sfx(info.levelUp || info.evolved ? 'levelup' : 'win');
     confetti(info.evolved || info.levelUp ? 140 : 70);
-    const show = newTrick ? [{ a: newTrick.name, text: 'Look, I can talk one word at a time!', item: 'ball', colour: 'pink', thing: 'castle' }, { a: 'say', text: `I learned ${newTrick.name}!` }]
+    const show = newTrick ? [{ a: newTrick.name, text: newTrick.demo, item: 'ball', colour: 'pink', thing: 'castle' }, { a: 'say', text: `I learned ${newTrick.name}!` }]
       : [{ a: 'jump' }, { a: 'dance' }, { a: 'say', text: stars === 3 ? 'Perfect!' : 'Yay, we did it!' }];
     setTimeout(() => ps.play(show), 400);
   }
@@ -444,6 +448,61 @@ function screenQuick() {
     },
   });
   current = () => player.destroy();
+}
+
+// ---------- prompt workbench ----------
+// Draft, check and copy prompts. Nothing is sent anywhere.
+function screenBench() {
+  const ids = Object.keys(RULES);
+  const gaps = t => (t.match(/\[[^\]\n]+\]/g) || []).length;
+  mount(`<header class="subbar"><a href="#/home" class="icon-btn" aria-label="Back">←</a><h1>Prompt workbench</h1><span></span></header>
+    <main class="playground benchpage">
+      <p class="muted">Draft a prompt here, then copy it into the AI tool you use. This app doesn't send it anywhere.</p>
+      <b class="small">Start from a template</b>
+      <div class="snips">${TEMPLATES.map(t => `<button class="chip tpl" data-id="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}</div>
+      <textarea class="prompt-box" rows="11" aria-label="Your prompt" placeholder="Type a prompt, or pick a template above…"></textarea>
+      <p class="gaps small" aria-live="polite"></p>
+      <div class="btn-row"><button class="btn copy">📋 Copy</button><button class="btn ghost keep">💾 Save</button><button class="btn ghost clear">Clear</button></div>
+      <h2 class="bench-h">What's in it?</h2>
+      <div class="pills"></div>
+      <p class="muted small tipline"></p>
+      <p class="muted small">${ROUGH_NOTE} You won't need every item every time.</p>
+      <div class="note">🔒 Before you paste work information into any AI tool, check it's one your workplace allows.</div>
+      <h2 class="bench-h">Saved prompts</h2>
+      <div class="saved"></div>
+    </main>`, 'screen-bench');
+  const ta = app.querySelector('.prompt-box');
+  const draw = () => {
+    const res = checkPrompt(ta.value, ids);
+    app.querySelector('.pills').innerHTML = res.map(r => `<button class="pill ${r.ok ? 'on' : ''}" data-id="${r.id}">${r.ok ? '✅' : '＋'} ${esc(r.label)}</button>`).join('');
+    const n = gaps(ta.value);
+    app.querySelector('.gaps').textContent = n ? `✏️ ${n} gap${n === 1 ? '' : 's'} in [brackets] to fill in` : '';
+    app.querySelectorAll('.copy, .keep, .clear').forEach(b => { b.disabled = !ta.value.trim(); });
+  };
+  const drawSaved = () => {
+    const list = st().prompts;
+    app.querySelector('.saved').innerHTML = list.length ? list.map((p, i) => `<div class="saved-row"><button class="open" data-i="${i}">${esc(p.text.replace(/\s+/g, ' ').slice(0, 90))}</button><button class="icon-btn del" data-i="${i}" aria-label="Delete saved prompt">🗑️</button></div>`).join('') : '<p class="muted small">Nothing saved yet.</p>';
+  };
+  const swap = text => { if (ta.value.trim() && ta.value !== text && !confirm('Replace what you\'ve written?')) return; ta.value = text; ta.oninput(); };
+  ta.value = st().draft;
+  ta.oninput = () => { S.setSetting('draft', ta.value.slice(0, 8000)); app.querySelector('.tipline').textContent = ''; draw(); };
+  app.querySelectorAll('.tpl').forEach(b => b.onclick = () => { sfx('tap'); swap(TEMPLATES.find(t => t.id === b.dataset.id).text); });
+  app.querySelector('.pills').onclick = e => { const b = e.target.closest('.pill'); if (b) app.querySelector('.tipline').textContent = `${RULES[b.dataset.id].label}: ${RULES[b.dataset.id].tip}`; };
+  app.querySelector('.copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(ta.value); } catch { ta.focus(); ta.select(); document.execCommand('copy'); }
+    sfx('coin');
+    toast(gaps(ta.value) ? '📋 Copied. Some [gaps] still need filling in.' : '📋 Copied!');
+  };
+  app.querySelector('.keep').onclick = () => { S.savePrompt(ta.value.trim()); sfx('coin'); toast('💾 Saved on this phone'); drawSaved(); };
+  app.querySelector('.clear').onclick = () => { if (confirm('Clear this draft?')) { ta.value = ''; ta.oninput(); } };
+  app.querySelector('.saved').onclick = e => {
+    const o = e.target.closest('.open');
+    const d = e.target.closest('.del');
+    if (o) { swap(st().prompts[+o.dataset.i].text); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (d && confirm('Delete this saved prompt?')) { S.deletePrompt(+d.dataset.i); drawSaved(); }
+  };
+  draw();
+  drawSaved();
 }
 
 // ---------- glossary pop-up ----------
@@ -545,7 +604,7 @@ function screenPet(tab = 'color') {
   app.querySelectorAll('.trick:not(.locked)').forEach(b => b.onclick = () => {
     if (!s.hatched) return toast('🥚 Hatch your egg first by finishing a lesson!');
     sfx('tap');
-    ps.play([{ a: b.dataset.name, text: b.dataset.name === 'chatter' ? 'I say one word at a time!' : b.dataset.name === 'sing' ? 'La la la!' : 'Hi!', food: 'apple', toy: 'ball', item: 'stick', colour: 'blue', thing: 'castle' }]);
+    ps.play([{ a: b.dataset.name, text: TRICKS.find(t => t.name === b.dataset.name)?.demo || b.dataset.name === 'sing' ? 'La la la!' : 'Hi!', food: 'apple', toy: 'ball', item: 'stick', colour: 'blue', thing: 'castle' }]);
   });
   app.querySelector('.rename').onclick = () => {
     const n = prompt('New name for your pet:', s.pet.name);
@@ -763,6 +822,24 @@ async function installApp() {
   route();
 }
 
+// ---------- stuck Python ----------
+// Only speaks up when you're on a step that's waiting for Python.
+let slowWhy = null;
+function showSlow() {
+  document.querySelector('.py-slow')?.remove();
+  if (!slowWhy || ![...app.querySelectorAll('.run, .run-small')].some(b => b.disabled && !b.dataset.busy)) return;
+  const bar = document.createElement('div');
+  bar.className = 'py-slow';
+  bar.setAttribute('role', 'status');
+  bar.innerHTML = `<span>🐢 ${slowWhy === 'slow' ? 'Python is taking a while to load. A slow connection can do that the first time.' : 'Python couldn\'t start. Check your connection.'}</span><button class="btn">Try again</button>`;
+  bar.querySelector('button').onclick = () => { slowWhy = null; bar.remove(); retryPython(); };
+  document.body.appendChild(bar);
+}
+onPythonSlow(why => { slowWhy = why; showSlow(); });
+onPythonStatus(ready => { if (ready) { slowWhy = null; showSlow(); } });
+// Screens and steps change without a reload, so keep the message in step with them.
+setInterval(() => { if (slowWhy || document.querySelector('.py-slow')) { if (!document.querySelector('.py-slow') || ![...app.querySelectorAll('.run, .run-small')].some(b => b.disabled)) showSlow(); } }, 1000);
+
 // ---------- router ----------
 function route() {
   const s = st();
@@ -776,6 +853,7 @@ function route() {
     case 'notes': return screenNotes();
     case 'practice': return screenPractice();
     case 'quick': return screenQuick();
+    case 'bench': return screenBench();
     case 'play': return screenPlay();
     case 'pet': return screenPet();
     case 'me': return screenMe();

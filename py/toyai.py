@@ -62,3 +62,22 @@ class NextWord:
                 weights = [p ** (1 / temperature) for p in odds.values()]
                 words.append(rng.choices(list(odds), weights)[0])
         return " ".join(words)
+
+
+def pretend_sort(prompt, message):
+    """A scripted stand-in for an LLM that sorts customer messages.
+
+    It follows a few fixed rules so you can practise testing prompts. A real
+    LLM is far more flexible, and far less predictable.
+    """
+    rules = prompt.lower()
+    text = message.lower()
+    money = any(w in text for w in ("refund", "charged", "invoice", "paid"))
+    fault = any(w in text for w in ("broken", "cracked", "won't", "stopped"))
+    if money and fault:
+        label = "fault" if "choose fault" in rules else "billing"
+    else:
+        label = "billing" if money else "fault" if fault else "other"
+    if "one word" in rules:
+        return label
+    return f"Sure! I think this message is about {label}."

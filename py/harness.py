@@ -30,6 +30,9 @@ class TrickLocked(Exception):
 # Tricks the pet learns by finishing each world (the app tracks unlocks).
 TRICKS = {
     "chatter": "Token Town",
+    "factcheck": "Reality Reef",
+    "act_as": "Prompt Plaza",
+    "tick": "Workshop Wharf",
 }
 
 
@@ -116,6 +119,15 @@ class Pet:
     def chatter(self, text="Hello there!"):
         """Says the text one word at a time, like an LLM streaming a reply."""
         self._do("chatter", text=str(text))
+
+    def factcheck(self, claim="The sky is blue"):
+        self._do("factcheck", text=str(claim))
+
+    def act_as(self, role="chef"):
+        self._do("act_as", text=str(role))
+
+    def tick(self, job="Done"):
+        self._do("tick", text=str(job))
 
     def fetch(self, item="ball"):
         self.energy = self._clamp(self.energy - 1)

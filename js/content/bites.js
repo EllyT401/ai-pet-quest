@@ -67,4 +67,32 @@ export const BITES = [
       { type: 'mcq', q: 'A model scores 99% on its training examples and 62% on new ones. What\'s the most likely story?', options: ['It memorised instead of learning the pattern', 'It\'s nearly perfect', 'The new examples must be wrong'], answer: 0, explain: 'A big gap between training and new examples is the classic sign of overfitting.' },
     ],
   },
+  {
+    id: 'b-check', subject: 'llm', title: 'Match the check to the stakes',
+    steps: [
+      { type: 'learn', title: 'One idea: what if it\'s wrong?', text: 'Before you check an AI answer, ask: **what happens if this is wrong?**\n\nA so-so quiz idea costs nothing. A wrong allergy note could hurt someone. Spend your checking time where it counts.' },
+      { type: 'bucket', q: 'Quick look or careful check?', buckets: ['👀 Quick look', '🔬 Careful check'], items: [{ t: 'Names for a team mascot', b: 0 }, { t: 'Figures in a grant application', b: 1 }, { t: 'Emergency contact details', b: 1 }, { t: 'A caption for a staff photo', b: 0 }], explain: 'Facts that affect money, safety or people get the careful check.' },
+    ],
+  },
+  {
+    id: 'b-sure', subject: 'llm', title: '"Are you sure?" isn\'t a check',
+    steps: [
+      { type: 'learn', title: 'One idea: it likes to agree', text: 'Push back on an AI and it may change its answer even when it was right. It tends to **go along with you**.\n\nSo use a real source to settle facts, and ask neutral questions like "What are the arguments for and against?"' },
+      { type: 'mcq', q: 'Which question will get you the most honest feedback?', options: ['What are the three weakest parts of this plan?', 'This plan is great, isn\'t it?', 'You agree with me, right?'], answer: 0, explain: 'It doesn\'t hint at the answer you\'re hoping for.' },
+    ],
+  },
+  {
+    id: 'b-example', subject: 'prompt', title: 'Show an example',
+    steps: [
+      { type: 'learn', title: 'One idea: show, don\'t describe', text: 'Struggling to explain the style you want? Paste in one or two examples you like and say "write it like this".\n\nThe AI picks up the pattern. Keep the examples clean, because it copies mistakes too.' },
+      { type: 'mcq', q: 'The AI\'s captions never sound like your team. What\'s the best next step?', options: ['Add two captions your team loves', 'Write "sound like us!!!"', 'Ask for longer captions'], answer: 0, explain: 'It can\'t know what "us" sounds like until you show it.' },
+    ],
+  },
+  {
+    id: 'b-exit', subject: 'prompt', title: 'Give it an exit',
+    steps: [
+      { type: 'learn', title: 'One idea: allow "I don\'t know"', text: 'If you demand an answer, you\'ll usually get one, right or wrong.\n\nAdd an exit: "If it isn\'t in the notes, write **not stated**." It won\'t stop every made-up detail, but it helps.' },
+      { type: 'better', q: 'You\'re pulling phone numbers from a contact list. Which is safer?', options: ['Give me a phone number for everyone on the list.', 'Give me the phone number for each person. If there isn\'t one, write "none listed".'], answer: 1, reasons: ['Missing numbers have an honest answer', 'It finds hidden numbers', 'It sounds friendlier'], reason: 0, explain: 'Now a gap in the list shows up as a gap, not as a made-up number.' },
+    ],
+  },
 ];

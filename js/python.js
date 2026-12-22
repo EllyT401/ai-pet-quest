@@ -8,6 +8,14 @@ let nextId = 1;
 const pending = new Map();
 const listeners = new Set();
 
+// If Python hasn't started after a while (or fails to), the app offers a "Try again".
+const SLOW_MS = globalThis.__pythonSlowMs || 25000;
+let slowTimer = null;
+const slowListeners = new Set();
+export const onPythonSlow = fn => slowListeners.add(fn);
+const tellSlow = why => slowListeners.forEach(fn => fn(why));
+export function retryPython() { restart(); }
+
 function emit() { listeners.forEach(fn => fn(isReady)); }
 export function onPythonStatus(fn) { listeners.add(fn); fn(isReady); return () => listeners.delete(fn); }
 export function pythonReady() { return isReady; }
@@ -47,16 +55,26 @@ function restart() {
   worker = null;
   isReady = false;
   readyPromise = null;
+  // Nothing is listening to the old worker now, so don't leave its callers waiting.
+  pending.forEach(p => { clearTimeout(p.timer); p.reject(new Error('Python was restarted')); });
+  pending.clear();
   emit();
-  ensurePython();
+  ensurePython().catch(() => {});
 }
 
 export function ensurePython() {
   if (!readyPromise) {
-    readyPromise = send({ type: 'init' }).then(() => { isReady = true; emit(); }).catch(err => {
-      readyPromise = null;
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(() => tellSlow('slow'), SLOW_MS);
+    const mine = send({ type: 'init' }).then(() => { clearTimeout(slowTimer); isReady = true; emit(); }).catch(err => {
+      if (readyPromise === mine) { // not already replaced by a retry
+        readyPromise = null;
+        clearTimeout(slowTimer);
+        tellSlow('failed');
+      }
       throw err;
     });
+    readyPromise = mine;
   }
   return readyPromise;
 }

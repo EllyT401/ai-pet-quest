@@ -9,13 +9,19 @@ It assumes basic Python and aims for practical understanding you can explain to 
 
 ## What's inside
 
-**Stage 1 (this version):** the full engine and the first world, *Token Town*
-(6 lessons and a project). The plan is 10 worlds, 60 lessons and 10 projects.
+**So far:** 4 worlds, 24 lessons and 4 projects. The plan is 10 worlds, 60 lessons and 10 projects.
+
+| Subject | Worlds |
+|---|---|
+| LLM basics | Token Town, Reality Reef |
+| Prompting | Prompt Plaza, Workshop Wharf |
+| RAG, AI agents, Machine learning | Coming soon |
 
 - **Five subjects,** all open from day one. Lessons unlock in order inside a subject.
 - **Concept steps:** sort into buckets, match pairs, pick the better prompt and say why,
   fix a prompt, sliders, tap-through diagrams and "explain it to a colleague".
 - **Code steps** run real Python on your phone with [Pyodide](https://pyodide.org).
+- **Prompt workbench:** draft, check, save and copy prompts, with templates. Nothing is sent anywhere.
 - **2-minute mode:** one quick idea plus up to three review questions.
 - **Notes:** a cheat-sheet card per lesson with a line you can say at work, your own
   explanations, and a glossary of the jargon you've met.
@@ -26,8 +32,8 @@ It assumes basic Python and aims for practical understanding you can explain to 
 
 ## Honest about what's pretend
 
-- `py/toyai.py` is a tiny pretend tokeniser and next-word model. It isn't a real LLM, and
-  the app says so wherever it's used. Slider simulations are labelled too.
+- `py/toyai.py` is a tiny pretend tokeniser, next-word model and scripted message sorter.
+  It isn't a real LLM, and the app says so wherever it's used. Slider simulations are labelled too.
 - Prompt checks (`js/prompt-check.js`) look for tell-tale words. They're a rough guide,
   not real grading, and the app says that as well.
 - Lessons mark simplifications with a ✂️ note. They avoid product names, prices and
@@ -56,6 +62,7 @@ then `npx playwright install chromium webkit`).
 ```bash
 python3 -m http.server 8000        # then open http://localhost:8000
 node tools/validate.mjs            # checks content and runs every example in Pyodide
+node tools/prompt-check.test.mjs   # tries the prompt checks on real phrasings
 node tools/e2e.mjs                 # plays every lesson on an iPhone 13 profile
 node tools/e2e.mjs --webkit        # the same in Safari's engine
 node tools/e2e.mjs --wrong         # gets every step wrong first
@@ -63,6 +70,7 @@ node tools/e2e.mjs --app           # screens, 2-minute mode, backup and offline
 ```
 
 - Lessons are in `js/content/`. See **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**.
+- Workbench templates are in `js/content/templates.js`.
 - `js/steps.js` draws the concept steps, and `js/sims.js` holds the slider simulations.
 - `sw.js` makes it work offline. Add new files to its list (the validator checks) and bump
   `VERSION` if an update doesn't show up.
