@@ -79,6 +79,8 @@ pairs, reasons, labels or titles, because those are already buttons or headings.
 { type: 'slider', sim: 'topk', q, data: { notes: [['Text', true]] }, target, explain }
 { type: 'slider', sim: 'reliability', q, start: 80, target, explain }
 
+{ type: 'slider', sim: 'split' | 'threshold' | 'depth', … }          // see the ml1 and ml2 worlds
+
 { type: 'fixprompt', q, starter, needs: ['audience', 'format'],
   hints: ['…'], solution, explain }
 
@@ -121,6 +123,13 @@ Search: `meaning(text)`, `similarity(a, b)`, `search(question, notes, k=1)`,
 `chunk_words(text, size, overlap=0)` and `pretend_answer(question, notes)`. They only know the
 words listed in `TOPICS`, so check that your example questions use some.
 Agents: `pretend_decide(goal, seen)` only knows one job, booking tables.
+
+### Real machine learning
+
+Any step that imports `sklearn`, `numpy` or `scipy` triggers the 22 MB download screen, so keep
+them inside the ML subject. Always pass `random_state`. Print single values, such as
+`model.predict(X)[0]`: whole NumPy arrays look messy. If you use a new part of scikit-learn, add
+it to the warm-up import in `js/py-worker.js`.
 
 ## Projects and quick ideas
 

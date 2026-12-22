@@ -647,3 +647,20 @@ main { padding: 8px 16px calc(96px + var(--safe-b)); }
 .chunk.gone { opacity: .55; border-style: dashed; background: none; }
 .chunks.tight { gap: 4px; }
 .chunks.tight .chunk { padding: 3px 8px; font-size: .82rem; border-radius: 9px; }
+
+.ml-gate { max-width: 480px; margin: 0 auto; padding: calc(48px + var(--safe-t)) 22px 32px; text-align: center; display: grid; gap: 14px; }
+.ml-gate[hidden] { display: none; }
+.ml-emoji { font-size: 4rem; }
+.ml-bar { height: 14px; border-radius: 99px; background: #e9e5f5; overflow: hidden; }
+.ml-bar i { display: block; height: 100%; width: 0; background: var(--violet); border-radius: 99px; transition: width .2s; }
+.ml-pct { font-weight: 800; margin: 6px 0 0; text-align: center; }
+.ml-fail { background: #fffbeb; border: 2px solid #fde68a; border-radius: 14px; padding: 10px 12px; font-weight: 700; }
+
+.numline { position: relative; height: 64px; margin: 6px 14px 0; border-bottom: 4px solid #ddd6fe; }
+.numline span { position: absolute; bottom: 6px; transform: translateX(-50%); font-size: 1.3rem; }
+.numline span.miss { bottom: 30px; filter: grayscale(.4); outline: 2px dashed #f87171; border-radius: 8px; }
+.numline .cut { position: absolute; top: 0; bottom: -10px; width: 4px; margin-left: -2px; background: var(--world, var(--violet)); border-radius: 4px; }
+.scores { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.scores span { display: grid; justify-items: center; font-size: 1.3rem; padding: 4px 6px; border-radius: 10px; border: 2px solid transparent; }
+.scores span.on { border-color: #f59e0b; background: #fffbeb; }
+.scores small { font-size: .72rem; font-weight: 800; }

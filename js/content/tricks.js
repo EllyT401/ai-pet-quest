@@ -176,4 +176,44 @@ export const TRICKS = [
       explain: 'A very well-behaved agent: quick with the harmless jobs, polite about the risky ones.',
     },
   },
+  {
+    name: 'predict', demo: 'someone is about to pat me', world: 'ml1', call: 'pet.predict("rain")', emoji: '🔮', text: 'Looks for a pattern and makes a guess.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.predict()`!** Your pet has learned a pattern: more than **3** visits a week means `"stays"`, otherwise `"leaves"`. Predict for each member.',
+      starter: 'visits = [5, 1]\n',
+      solution: c`
+        visits = [5, 1]
+        for v in visits:
+            if v > 3:
+                pet.predict("stays")
+            else:
+                pet.predict("leaves")
+      `,
+      check: { py: c`
+        assert [(a['a'], a['text']) for a in actions] == [('predict', 'stays'), ('predict', 'leaves')], "Predict stays for 5 visits, then leaves for 1 visit."
+      `, contains: ['for '] },
+      hints: ['Loop over `visits`, then check `if v > 3:`', 'Use `pet.predict("stays")` under the `if`, and `pet.predict("leaves")` under `else:`'],
+      explain: 'You chose the 3. In machine learning, the computer finds that number from examples.',
+    },
+  },
+  {
+    name: 'score', demo: 'Best pet', world: 'ml2', call: 'pet.score(9, 10)', emoji: '📊', text: 'Holds up an honest score card.',
+    step: {
+      type: 'pet',
+      q: '🎁 **New trick unlocked: `pet.score()`!** It takes how many were right, then the total. Count the matches between `actual` and `guess`, and show the score.',
+      starter: 'actual = ["cat", "dog", "cat", "owl"]\nguess = ["cat", "dog", "dog", "owl"]\n',
+      solution: c`
+        actual = ["cat", "dog", "cat", "owl"]
+        guess = ["cat", "dog", "dog", "owl"]
+        right = sum(a == g for a, g in zip(actual, guess))
+        pet.score(right, len(actual))
+      `,
+      check: { py: c`
+        assert [(a['a'], a['text']) for a in actions] == [('score', '3 out of 4')], "Show 3 right out of 4 with pet.score()."
+      `, contains: ['guess', 'pet.score('] },
+      hints: ['`zip(actual, guess)` walks through both lists together.', '`right = sum(a == g for a, g in zip(actual, guess))`', 'Then `pet.score(right, len(actual))`'],
+      explain: 'Three out of four, shown honestly. You\'ve finished the last world of AI Pet Quest!',
+    },
+  },
 ];

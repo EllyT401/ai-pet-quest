@@ -152,7 +152,14 @@ async function playStep(s, where, wrong, name) {
   await snap(); return go();
 }
 
+// Machine learning lessons ask before a big download. (WebKit forgets its cache here, so it can ask again.)
+async function passGate() {
+  await page.waitForSelector('.lesson-body .step, .ml-gate:not([hidden])', { timeout: 20000 });
+  if (await page.$('.ml-gate')) { await page.click('.ml-get'); await page.waitForSelector('.lesson-body .step', { timeout: 60000 }); }
+}
+
 async function playThrough(steps, id, wrong) {
+  await passGate();
   await page.waitForSelector('.lesson-body .step');
   const tried = new Set();
   for (let guard = 0; guard < 60; guard++) {
@@ -225,6 +232,55 @@ async function stuckPython() {
   await c2.close();
 }
 
+// The scikit-learn download: say no, get cut off, try again, then use it offline.
+async function mlChecks() {
+  await onboard('owl');
+  await page.evaluate(() => { const S = window.aiquest.state; ['ml1l1', 'ml1l2'].forEach(id => { S.getState().completed[id] = { stars: 3, times: 1 }; }); S.getState().hatched = true; S.save(); });
+  await page.goto(BASE + '#/lesson/ml1l1'); await page.waitForSelector('.lesson-body .step');
+  check(!(await page.$('.ml-gate')), 'a lesson with no machine learning code asked to download');
+  await page.goto(BASE + '#/lesson/ml1l3'); await page.waitForSelector('.ml-gate:not([hidden])'); await shot('20-ml-gate');
+  await page.click('.ml-later'); await page.waitForSelector('.map');
+  let cut = true;
+  await ctx.route('**/scipy-*.whl', r => (cut ? r.abort() : r.continue()));
+  await page.goto(BASE + '#/lesson/ml1l3'); await page.click('.ml-get');
+  await page.waitForSelector('.ml-fail', { timeout: 30000 }); await shot('21-ml-cut-off');
+  cut = false;
+  await page.click('.ml-get'); await page.waitForSelector('.lesson-body .step', { timeout: 60000 });
+  await ctx.unroute('**/scipy-*.whl');
+  check(await playThrough(ITEMS.find(x => x.id === 'ml1l3').steps, 'ml1l3', false), 'ml1l3 did not finish after a retry');
+
+  // A never-ending loop is stopped, and the toolkit comes back afterwards.
+  await page.goto(BASE + '#/play');
+  const box = '.pg-editor textarea';
+  await page.fill(box, 'import numpy\nwhile True:\n    pass'); await page.click('.run:not([disabled])', { timeout: 60000 });
+  await page.waitForSelector('.error-box', { timeout: 60000 }); check(/too long/.test(await page.textContent('.error-box')), 'endless loop: wrong message');
+  const SK = 'from sklearn.tree import DecisionTreeClassifier\nprint(DecisionTreeClassifier(random_state=0).fit([[1], [9]], ["a", "b"]).predict([[8]])[0])';
+  const runSK = async why => {
+    await page.fill(box, SK); await page.click('.run:not([disabled])', { timeout: 60000 });
+    const got = await page.waitForFunction(() => { const x = document.querySelector('.console pre'); return x && x.textContent.trim() === 'b'; }, null, { timeout: 60000 }).catch(() => null);
+    check(got, `scikit-learn didn't run ${why}: ${await page.textContent('.output-area').catch(() => '')}`);
+  };
+  await runSK('after an endless loop');
+
+  if (engine === 'chromium') {
+    await page.goto(BASE + '#/me'); await page.waitForFunction(() => /Saved on this device/.test(document.querySelector('.ml-text').textContent)); await shot('22-ml-saved', { fullPage: true });
+    await page.goto(BASE + '?sw#/home');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60000 });
+    await new Promise(r => { server.close(r); server.closeAllConnections(); });
+    await page.reload(); await page.waitForSelector('.home');
+    await page.goto(BASE + '?sw#/play'); await runSK('offline');
+    console.log('scikit-learn offline: checked');
+  } else {
+    await page.goto(BASE + '#/me'); await page.waitForSelector('.ml-card');
+  }
+
+  // Everything finished: home and map still make sense.
+  await page.evaluate(ids => { const s = window.aiquest.state.getState(); ids.forEach(([id, pr]) => { (pr ? s.projects : s.completed)[id] = { stars: 3, times: 1 }; }); window.aiquest.state.save(); }, ITEMS.map(x => [x.id, !x.world.lessons]));
+  await page.goto(BASE + (engine === 'chromium' ? '?sw' : '') + '#/map'); check(!(await page.$('.node.locked')), 'something is still locked after finishing everything');
+  await page.goto(BASE + (engine === 'chromium' ? '?sw' : '') + '#/home'); await page.waitForSelector('.home'); await page.waitForTimeout(400); await shot('23-all-done', { fullPage: true });
+}
+
 async function appChecks() {
   await stuckPython();
   // The Python app shares this site's storage. Plant its data and make sure it survives.
@@ -272,7 +328,7 @@ async function appChecks() {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(wide <= 1, `${hash}: page is ${wide}px too wide`);
   }
-  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 6 + 1 + 4 && (await page.$$('.subject')).length === 5, 'map: expected Token Town, its project, and the next lesson in LLMs, Prompting, RAG and Agents to be open');
+  await page.goto(BASE + '#/map'); check((await page.$$('.node:not(.locked)')).length === 6 + 1 + 5 && (await page.$$('.subject')).length === 5, 'map: expected Token Town, its project, and the next lesson in every subject to be open');
   await benchChecks();
   await page.goto(BASE + '#/notes'); await page.fill('.search', 'temperature'); check((await page.$$('.note-card:not([hidden])')).length > 0, 'notes search found nothing');
   await page.goto(BASE + '#/pet'); await page.click('.tab[data-tab="tricks"]'); await page.click('.trick[data-name="chatter"]'); await page.waitForTimeout(1300); await shot('15-tricks');
@@ -317,13 +373,14 @@ let current = 'start';
 const LIMIT = 110;
 setTimeout(() => { console.log(`\nPROBLEMS\ntimed out after ${LIMIT}s at ${current}\n${problems.join('\n')}\nJS ERRORS ${errors.join('\n') || 'none'}`); process.exit(1); }, LIMIT * 1000).unref();
 if (flags.has('--app')) await appChecks();
+else if (flags.has('--ml')) await mlChecks();
 else {
   await onboard();
   for (const item of ITEMS) if (!only.length || only.some(o => item.id.startsWith(o))) { if (!await playItem(item, flags.has('--wrong'))) { problems.push('stopped at the first unfinished item'); break; } }
 }
 console.log(`\n${engine}${flags.has('--wrong') ? ' (wrong first)' : ''} ${only.join(' ')} ${Math.round((Date.now() - t0) / 1000)}s`);
 // Failed fetches while deliberately offline are expected.
-const real = [...new Set(errors)].filter(e => !(flags.has('--app') && /ERR_CONNECTION_REFUSED|ERR_FAILED|Failed to load resource/.test(e)));
+const real = [...new Set(errors)].filter(e => !((flags.has('--app') || flags.has('--ml')) && /ERR_CONNECTION_REFUSED|ERR_FAILED|Failed to load resource|access control checks/.test(e)));
 console.log('PROBLEMS', problems.length ? '\n' + problems.join('\n') : 'none');
 console.log('JS ERRORS', real.length ? '\n' + real.join('\n') : 'none');
 await b.close();

@@ -1,6 +1,6 @@
 // Offline support. App files: network first (so updates arrive), falling back to the cache.
 // Python engine, fonts and icons: cache first (they're big and rarely change).
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `aiquest-shell-${VERSION}`;
 const BIG = 'aiquest-engine-314.0.8';
 // Other apps share this site, and caches are shared too. Only ever tidy up our own.
@@ -9,7 +9,7 @@ const OURS = 'aiquest-';
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/state.js', 'js/pet.js', 'js/lesson.js', 'js/editor.js', 'js/markup.js',
-  'js/python.js', 'js/py-worker.js', 'js/fx.js', 'py/harness.py',
+  'js/python.js', 'js/ml.js', 'js/py-worker.js', 'js/fx.js', 'py/harness.py',
   'js/steps.js', 'js/sims.js', 'js/prompt-check.js', 'py/toyai.py',
   'js/content/index.js', 'js/content/util.js', 'js/content/tricks.js',
   'js/content/glossary.js', 'js/content/bites.js', 'js/content/templates.js',
@@ -21,7 +21,10 @@ const SHELL_FILES = [
   'js/content/rag2.js', 'js/content/rag2-project.js',
   'js/content/agent1.js', 'js/content/agent1-project.js',
   'js/content/agent2.js', 'js/content/agent2-project.js',
+  'js/content/ml1.js', 'js/content/ml1-project.js',
+  'js/content/ml2.js', 'js/content/ml2-project.js',
 ];
+// The machine learning toolkit (listed in js/ml.js) isn't here on purpose: it's saved when asked for.
 const BIG_FILES = [
   'vendor/pyodide/pyodide.mjs', 'vendor/pyodide/pyodide.asm.mjs', 'vendor/pyodide/pyodide.asm.wasm',
   'vendor/pyodide/python_stdlib.zip', 'vendor/pyodide/pyodide-lock.json',

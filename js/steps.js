@@ -172,7 +172,7 @@ function slider(wrap, s, i, api) {
   const start = s.start ?? sim.start;
   const [min, max] = [s.min ?? sim.min, s.max ?? sim.max];
   wrap.append(el(`<div class="tag">🎚️ ${s.target ? 'Set the slider' : 'Play with it'}</div>`), el(`<h2 class="q">${md(s.q)}</h2>`));
-  const box = el(`<div class="sim"><div class="sim-badge">🎭 Simulation: a toy, not a real LLM</div><div class="sim-view"></div>
+  const box = el(`<div class="sim"><div class="sim-badge">${sim.badge || '🎭 Simulation: a toy, not a real LLM'}</div><div class="sim-view"></div>
     <label class="sim-ctl"><span>${sim.label}: <b class="sim-val"></b></span><input type="range" min="${min}" max="${max}" step="${sim.step}" value="${start}"></label>
     ${sim.action ? `<button class="btn run-small sim-act">${sim.action.label}</button><div class="sim-outs"></div>` : ''}<div class="sim-msg"></div></div>`);
   wrap.append(box);
